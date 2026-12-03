@@ -9,8 +9,8 @@ via [SMART Backend Services](https://hl7.org/fhir/smart-app-launch/backend-servi
 (SMART-on-FHIR), combinando `client_credentials` e `private_key_jwt`
 (RFC 7523).
 
-O ponto de entrada é `hubsaude_client.builder.SmartTokenClientBuilder`,
-que produz um `hubsaude_client.client.SmartTokenClient` já validado
+O ponto de entrada é `hubsaude_cliente.builder.SmartTokenClientBuilder`,
+que produz um `hubsaude_cliente.client.SmartTokenClient` já validado
 (fail-fast) e pronto para assinar o JWT *client assertion* com o
 material criptográfico do estabelecimento e negociar o token no
 endpoint OAuth 2.0. O pacote reúne os colaboradores internos dessa
@@ -26,10 +26,10 @@ a fase de testes.
 ## Dependência
 
 ```bash
-pip install hubsaude-client
+pip install hubsaude-cliente
 ```
 
-Publicado no [PyPI](https://pypi.org/project/hubsaude-client/). Para
+Publicado no [PyPI](https://pypi.org/project/hubsaude-cliente/). Para
 usar a versão de desenvolvimento (branch `develop`), instale a partir do
 código-fonte:
 
@@ -45,7 +45,7 @@ anexados à
 correspondente (ver
 [Publicação de nova versão](#publicação-de-nova-versão-release)).
 
-O extra opcional `hsm` (`pip install "hubsaude-client[hsm]"`) traz a
+O extra opcional `hsm` (`pip install "hubsaude-cliente[hsm]"`) traz a
 dependência `python-pkcs11`, necessária apenas para quem usa
 `strategy_factory.from_pkcs11` (assinatura via HSM/smart token). Quem
 usa só PEM ou PKCS#12 não precisa desse extra.
@@ -59,7 +59,7 @@ seguirá estritamente o
 [Versionamento Semântico 2.0.0](https://semver.org/lang/pt-BR/) (mesma
 política descrita em [`CONTRIBUTING.md`](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/CONTRIBUTING.md)).
 
-A API pública atual é o conjunto exportado por `hubsaude_client`
+A API pública atual é o conjunto exportado por `hubsaude_cliente`
 (`__all__` em `__init__.py`):
 
 | Símbolo | Descrição |
@@ -73,7 +73,7 @@ A API pública atual é o conjunto exportado por `hubsaude_client`
 `SmartTokenClientBuilder`/`SmartTokenClient` (o ponto de entrada
 público equivalente ao `SmartTokenClient` de outras linguagens do
 portfólio) **não** são reexportados na raiz do pacote — importe-os de
-`hubsaude_client.builder`/`hubsaude_client.client` diretamente, mesma
+`hubsaude_cliente.builder`/`hubsaude_cliente.client` diretamente, mesma
 convenção usada pelos demais colaboradores internos (`algorithms`,
 `defaults`, `exceptions.SigningError`, `fault_tolerance`, `ports`,
 `retry`, `token_cache`, `pem_loader`, `strategy_factory`,
@@ -85,7 +85,7 @@ raiz do pacote e podem mudar sem aviso.
 ## Uso básico
 
 ```python
-from hubsaude_client.builder import SmartTokenClientBuilder
+from hubsaude_cliente.builder import SmartTokenClientBuilder
 
 client = (
     SmartTokenClientBuilder()
@@ -109,13 +109,13 @@ handshake mTLS, combine `.private_key_pem()` com `.certificate_pem()`
 estiver num bundle PKCS#12 único, use só `.client_key_store(path,
 password)`, que resolve os dois lados de uma vez. `tls_context_provider()`
 continua disponível para quem precisa de uma implementação própria de
-`hubsaude_client.ports.TlsContextProvider` (ex.: rotação dinâmica de
+`hubsaude_cliente.ports.TlsContextProvider` (ex.: rotação dinâmica de
 certificado vinda de um cofre) — é mutuamente exclusivo com
 `certificate_pem()`/`client_key_store()`/`server_trust_anchor()`.
 
 `SmartTokenClientBuilder`/`SmartTokenClient` não são reexportados na
-raiz do pacote (`hubsaude_client`) — importe-os diretamente de
-`hubsaude_client.builder`/`hubsaude_client.client`.
+raiz do pacote (`hubsaude_cliente`) — importe-os diretamente de
+`hubsaude_cliente.builder`/`hubsaude_cliente.client`.
 
 ## Ciclo de vida, cache e erros
 
@@ -146,7 +146,7 @@ externa (não implementada pelo SDK).
 
 A escolha de onde a chave privada reside é a decisão arquitetural mais
 relevante para uma integração de produção. O contrato está definido em
-`hubsaude_client.SigningStrategy` — um `typing.Protocol`
+`hubsaude_cliente.SigningStrategy` — um `typing.Protocol`
 `@runtime_checkable` com um único método:
 
 ```python
@@ -158,7 +158,7 @@ class SigningStrategy(Protocol):
 e retorna a assinatura digital em formato raw (não Base64).
 Implementações concretas sinalizam falhas com `SigningError`.
 
-Cinco fontes já têm factory pronta em `hubsaude_client.strategy_factory`,
+Cinco fontes já têm factory pronta em `hubsaude_cliente.strategy_factory`,
 além do contrato (`Protocol`) e de um fake para testes
 (`tests/fakes.py::FakeSigningStrategy`):
 
@@ -198,7 +198,7 @@ resolve os dois de uma vez via `strategy_factory.load_pkcs12_key_and_certificate
 Já implementado: `strategy_factory.from_pkcs11(pkcs11_module_path,
 token_label, key_label, user_pin)` cria uma `SigningStrategy` que nunca
 extrai a chave privada do hardware — guarda só um handle de sessão PKCS#11.
-Requer o extra opcional `hsm` (`pip install "hubsaude-client[hsm]"`,
+Requer o extra opcional `hsm` (`pip install "hubsaude-cliente[hsm]"`,
 dependência `python-pkcs11`) e uma biblioteca PKCS#11 do fabricante do
 token (ex.: `libsofthsm2.so` para testes/homologação com
 [SoftHSM2](https://github.com/opendnssec/SoftHSMv2)). Combine com
@@ -262,8 +262,8 @@ construção do cliente.
 
 ### TLS/mTLS e `serverTrustAnchor`
 
-Já implementado (`hubsaude_client.ssl_context_factory`). Por design
-(`ports.py`), o cliente HTTP consome um `hubsaude_client.ports.TlsContextProvider`
+Já implementado (`hubsaude_cliente.ssl_context_factory`). Por design
+(`ports.py`), o cliente HTTP consome um `hubsaude_cliente.ports.TlsContextProvider`
 — `Protocol` `@runtime_checkable` com um único método,
 `ssl_context() -> ssl.SSLContext` — em vez de um `ssl.SSLContext` já
 pronto direto; isso permite recriar o contexto sob demanda (ex.: em
@@ -326,7 +326,7 @@ informe a senha ao usar `.private_key_pem(path, password=...)` (ver
 [PEM com senha](#pem-com-senha)).
 
 ```python
-from hubsaude_client.builder import SmartTokenClientBuilder
+from hubsaude_cliente.builder import SmartTokenClientBuilder
 
 client = (
     SmartTokenClientBuilder()
@@ -373,7 +373,7 @@ do lado Python, o caminho é escrever as poucas linhas de código abaixo
 diretamente, usando a própria biblioteca:
 
 ```python
-from hubsaude_client.builder import SmartTokenClientBuilder
+from hubsaude_cliente.builder import SmartTokenClientBuilder
 
 client = (
     SmartTokenClientBuilder()
@@ -398,7 +398,7 @@ para isso — marker `real_hub`, opt-in, documentado em
 
 O cálculo do atraso de *backoff* exponencial entre tentativas está
 implementado como colaborador interno
-(`hubsaude_client.retry.compute_retry_delay_seconds`):
+(`hubsaude_cliente.retry.compute_retry_delay_seconds`):
 `1s × 2^(tentativa - 1)` — 1s, 2s, 4s, 8s... — sem *jitter* e sem teto
 superior. Apenas falhas transitórias de rede/transporte (timeout de
 conexão, timeout de requisição, recusa/queda de conexão TCP) são
@@ -442,11 +442,11 @@ O HubSaúde deriva a correlação de cada requisição exclusivamente do
 contexto de trace W3C
 ([W3C Trace Context](https://www.w3.org/TR/trace-context/)); headers
 como `X-Correlation-Id` enviados pelo cliente são ignorados.
-`hubsaude_client.TraceContext` já implementa a geração desse contexto,
+`hubsaude_cliente.TraceContext` já implementa a geração desse contexto,
 sem depender do SDK OpenTelemetry:
 
 ```python
-from hubsaude_client import TraceContext
+from hubsaude_cliente import TraceContext
 
 ctx = TraceContext.generate()
 header_value = ctx.traceparent()  # "00-<trace-id>-<parent-id>-00"
@@ -505,7 +505,7 @@ acima.
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-pytest --cov=hubsaude_client --cov-report=term-missing --cov-fail-under=85
+pytest --cov=hubsaude_cliente --cov-report=term-missing --cov-fail-under=85
 ```
 
 Ou, com `tox` (orquestra o mesmo fluxo, envlist padrão `py312, lint, security`):

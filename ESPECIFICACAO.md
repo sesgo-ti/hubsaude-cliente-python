@@ -541,14 +541,14 @@ O SDK DEVE expor, com nomes idiomáticos da linguagem: `obtainToken(scope)`,
 `with SmartTokenClient(...) as c:`). A construção validada é
 `builder.SmartTokenClientBuilder` (métodos encadeáveis +
 `build()` fail-fast). Os nomes seguem `snake_case`, idiomático em
-Python — o módulo público (`hubsaude_client/__init__.py`) reexporta
+Python — o módulo público (`hubsaude_cliente/__init__.py`) reexporta
 `SmartTokenError`, `SigningStrategy`, `TraceContext` e as
 configurações agregadas `SigningSettings`/`ResolvedSigning` e
 `TlsSettings` (ver [§9](#9-diretrizes-de-implementação) e a tabela em
 "Política da API pública" no `README.md`). `SmartTokenClient`/
 `SmartTokenClientBuilder` não são reexportados na raiz do pacote: os
 consumidores os importam diretamente de
-`hubsaude_client.client`/`hubsaude_client.builder`.
+`hubsaude_cliente.client`/`hubsaude_cliente.builder`.
 
 #### RF-18 — Validações de configuração — ✅ Implementado
 

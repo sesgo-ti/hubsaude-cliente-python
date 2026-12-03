@@ -177,7 +177,7 @@ construída, sem alterar o trust store do sistema, do `certifi`, nem de
 qualquer outra aplicação no mesmo processo/host:
 
 ```python
-from hubsaude_client import SmartTokenClientBuilder
+from hubsaude_cliente.builder import SmartTokenClientBuilder
 
 client = (
     SmartTokenClientBuilder()
