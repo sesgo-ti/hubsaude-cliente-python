@@ -31,7 +31,7 @@ from hubsaude_cliente.builder import SmartTokenClientBuilder
 
 _client = None
 
-def get_hubsaude_client():
+def get_hubsaude_cliente():
     global _client
     if _client is None:
         _client = (
@@ -45,7 +45,7 @@ def get_hubsaude_client():
     return _client
 
 # No shutdown da aplicação (ex.: evento "shutdown" do framework web):
-def close_hubsaude_client():
+def close_hubsaude_cliente():
     if _client is not None:
         _client.close()
 ```
