@@ -9,10 +9,23 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Released]
 
-## [0.1.1] - 2026-12-03
+## [0.2.0] - 2026-12-03
 
-Primeira versão publicada no PyPI (`pip install hubsaude-client`). Sem
-mudanças na API pública em relação à `0.1.0`.
+Primeira versão publicada no PyPI (`pip install hubsaude-cliente`). A
+versão `0.1.1`, preparada antes da renomeação, nunca foi publicada.
+
+### Alterado (incompatível)
+
+- O pacote foi renomeado para seguir o padrão em português dos demais
+  SDKs (`hubsaude-cliente-java`):
+  - distribuição: `hubsaude-client` → `hubsaude-cliente`;
+  - import: `hubsaude_client` → `hubsaude_cliente`;
+  - logger: `hubsaude_client.SmartTokenClient` →
+    `hubsaude_cliente.SmartTokenClient`.
+
+  Para migrar da `0.1.0`, troque `hubsaude_client` por `hubsaude_cliente`
+  nos imports e nos filtros de log. Classes, métodos e parâmetros não
+  mudaram.
 
 ### Adicionado
 
