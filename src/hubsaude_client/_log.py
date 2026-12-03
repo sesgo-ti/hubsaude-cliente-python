@@ -19,6 +19,14 @@ import logging
 #: implementação interna e dividida em módulos.
 LOGGER_NAME = "hubsaude_client.SmartTokenClient"
 
+# Prática recomendada para bibliotecas (ver "Configuring Logging for a
+# Library" na documentação do módulo logging): a lib não decide para onde
+# vão os logs. Sem este NullHandler, aplicações que não configuraram
+# logging receberiam WARNING+ no stderr pelo handler "last resort" do
+# Python -- inclusive em falhas que a própria aplicação trata via
+# exceção. Registrado uma única vez, na importação do módulo.
+logging.getLogger(LOGGER_NAME).addHandler(logging.NullHandler())
+
 
 def get_logger() -> logging.Logger:
     """Retorna o logger compartilhado. Não criar loggers com __name__."""
