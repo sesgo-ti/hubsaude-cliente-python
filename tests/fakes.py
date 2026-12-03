@@ -10,7 +10,7 @@ import ssl
 
 
 class FakeSigningStrategy:
-    """Satisfaz hubsaude_client.ports.SigningStrategy sem criptografia real."""
+    """Satisfaz hubsaude_cliente.ports.SigningStrategy sem criptografia real."""
 
     def __init__(self, signature: bytes = b"fake-signature") -> None:
         self._signature = signature
@@ -22,7 +22,7 @@ class FakeSigningStrategy:
 
 
 class FakeTlsContextProvider:
-    """Satisfaz hubsaude_client.ports.TlsContextProvider sem mTLS real."""
+    """Satisfaz hubsaude_cliente.ports.TlsContextProvider sem mTLS real."""
 
     def ssl_context(self) -> ssl.SSLContext:
         return ssl.create_default_context()

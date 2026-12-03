@@ -18,12 +18,12 @@ from cryptography import x509
 from cryptography.hazmat.primitives.asymmetric.types import PrivateKeyTypes
 from cryptography.hazmat.primitives.serialization import pkcs12
 
-from hubsaude_client import pem_loader
-from hubsaude_client.defaults import DEFAULT_JWT_ALGORITHM
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.pkcs11_signing_strategy import Pkcs11SigningStrategy
-from hubsaude_client.ports import SigningStrategy
-from hubsaude_client.private_key_signing_strategy import PrivateKeySigningStrategy
+from hubsaude_cliente import pem_loader
+from hubsaude_cliente.defaults import DEFAULT_JWT_ALGORITHM
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.pkcs11_signing_strategy import Pkcs11SigningStrategy
+from hubsaude_cliente.ports import SigningStrategy
+from hubsaude_cliente.private_key_signing_strategy import PrivateKeySigningStrategy
 
 
 def from_private_key(private_key: PrivateKeyTypes, jwt_algorithm: str = DEFAULT_JWT_ALGORITHM) -> SigningStrategy:

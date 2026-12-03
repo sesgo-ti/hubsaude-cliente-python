@@ -3,8 +3,8 @@ from __future__ import annotations
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec, utils
 
-from hubsaude_client import algorithms
-from hubsaude_client.exceptions import SmartTokenError
+from hubsaude_cliente import algorithms
+from hubsaude_cliente.exceptions import SmartTokenError
 
 
 @pytest.mark.parametrize(

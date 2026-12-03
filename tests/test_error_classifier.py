@@ -6,7 +6,7 @@ import ssl
 import httpx
 import pytest
 
-from hubsaude_client.error_classifier import (
+from hubsaude_cliente.error_classifier import (
     HTTP_TOO_MANY_REQUESTS,
     CertRejectionConfidence,
     ErrorClassifier,
@@ -14,8 +14,8 @@ from hubsaude_client.error_classifier import (
     is_transient_network_failure,
     sanitize_error_response,
 )
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.trace import TraceContext
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.trace import TraceContext
 
 CLIENT_ID = "cliente-teste"
 ENDPOINT = "https://auth.example/token"
@@ -258,7 +258,7 @@ def test_logs_error_on_mtls_rejection(
     mtls_failure = httpx.ConnectError("connection failed")
     mtls_failure.__cause__ = tls_failure
 
-    with caplog.at_level(logging.ERROR, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.ERROR, logger="hubsaude_cliente.SmartTokenClient"):
         with pytest.raises(SmartTokenError):
             classifier.retriable_or_reraise(mtls_failure, trace)
 
@@ -351,7 +351,7 @@ def test_returns_smart_token_error_instance(classifier: ErrorClassifier, trace: 
 def test_logs_warning_on_429(
     classifier: ErrorClassifier, trace: TraceContext, caplog: pytest.LogCaptureFixture
 ) -> None:
-    with caplog.at_level(logging.WARNING, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.WARNING, logger="hubsaude_cliente.SmartTokenClient"):
         classifier.http_failure(_fake_response(429, "{}"), trace)
 
     assert any(record.levelno == logging.WARNING for record in caplog.records)
@@ -360,7 +360,7 @@ def test_logs_warning_on_429(
 def test_logs_error_on_non_429_http_failure(
     classifier: ErrorClassifier, trace: TraceContext, caplog: pytest.LogCaptureFixture
 ) -> None:
-    with caplog.at_level(logging.ERROR, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.ERROR, logger="hubsaude_cliente.SmartTokenClient"):
         classifier.http_failure(_fake_response(401, "{}"), trace)
 
     assert any(record.levelno == logging.ERROR for record in caplog.records)

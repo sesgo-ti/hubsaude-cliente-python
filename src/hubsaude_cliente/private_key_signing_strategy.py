@@ -10,17 +10,17 @@ from __future__ import annotations
 from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 from cryptography.hazmat.primitives.asymmetric.types import PrivateKeyTypes
 
-from hubsaude_client import algorithms
-from hubsaude_client.algorithms import AlgorithmParams, EcdsaParams, RsaPkcs1Params, RsaPssParams
-from hubsaude_client.defaults import DEFAULT_JWT_ALGORITHM
-from hubsaude_client.exceptions import SigningError, SmartTokenError
-from hubsaude_client.pem_loader import validate_minimum_key_size
+from hubsaude_cliente import algorithms
+from hubsaude_cliente.algorithms import AlgorithmParams, EcdsaParams, RsaPkcs1Params, RsaPssParams
+from hubsaude_cliente.defaults import DEFAULT_JWT_ALGORITHM
+from hubsaude_cliente.exceptions import SigningError, SmartTokenError
+from hubsaude_cliente.pem_loader import validate_minimum_key_size
 
 
 class PrivateKeySigningStrategy:
     """Estratégia de assinatura para uma chave privada já carregada em memória.
 
-    Implementa o Protocol ``hubsaude_client.ports.SigningStrategy``. Reutilizada
+    Implementa o Protocol ``hubsaude_cliente.ports.SigningStrategy``. Reutilizada
     por todas as fontes de material criptográfico resolvidas em
     ``strategy_factory.py`` (PEM, PKCS#12, PKCS#11 -- este último delega a
     assinatura ao hardware de forma transparente, pois o objeto de chave

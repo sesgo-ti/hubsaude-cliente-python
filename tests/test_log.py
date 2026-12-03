@@ -2,11 +2,11 @@ from __future__ import annotations
 
 import logging
 
-from hubsaude_client._log import LOGGER_NAME, get_logger
+from hubsaude_cliente._log import LOGGER_NAME, get_logger
 
 
 def test_logger_name_is_the_public_client_class() -> None:
-    assert get_logger().name == "hubsaude_client.SmartTokenClient"
+    assert get_logger().name == "hubsaude_cliente.SmartTokenClient"
 
 
 def test_logger_name_matches_constant() -> None:
@@ -27,7 +27,7 @@ def test_get_logger_returns_the_same_shared_instance() -> None:
 def test_no_module_creates_a_logger_with_dunder_name() -> None:
     """Contrato de observabilidade: nenhum módulo interno usa
     logging.getLogger(__name__), pois isso quebraria o filtro estável por
-    "hubsaude_client.SmartTokenClient"."""
+    "hubsaude_cliente.SmartTokenClient"."""
     assert get_logger().name != __name__
 
 

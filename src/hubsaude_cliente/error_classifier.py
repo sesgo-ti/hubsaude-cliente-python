@@ -76,9 +76,9 @@ from typing import Final
 
 import httpx
 
-from hubsaude_client._log import get_logger
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.trace import TraceContext
+from hubsaude_cliente._log import get_logger
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.trace import TraceContext
 
 #: Código HTTP: Rate Limit Exceeded.
 HTTP_TOO_MANY_REQUESTS: Final[int] = 429

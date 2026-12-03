@@ -21,17 +21,17 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 from cryptography.hazmat.primitives.asymmetric.types import PrivateKeyTypes
 
-from hubsaude_client import algorithms
-from hubsaude_client._log import get_logger
-from hubsaude_client.algorithms import AlgorithmParams, EcdsaParams, RsaPkcs1Params, RsaPssParams
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.ports import SigningStrategy
-from hubsaude_client.private_key_signing_strategy import PrivateKeySigningStrategy
+from hubsaude_cliente import algorithms
+from hubsaude_cliente._log import get_logger
+from hubsaude_cliente.algorithms import AlgorithmParams, EcdsaParams, RsaPkcs1Params, RsaPssParams
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.ports import SigningStrategy
+from hubsaude_cliente.private_key_signing_strategy import PrivateKeySigningStrategy
 
 # Logger compartilhado com o restante da lib (ver _log.py) -- usar
 # logging.getLogger(__name__) diretamente faria os logs deste módulo
 # saírem sob um nome distinto do contrato de observabilidade estável
-# (hubsaude_client.SmartTokenClient) documentado em _log.py.
+# (hubsaude_cliente.SmartTokenClient) documentado em _log.py.
 _LOGGER = get_logger()
 
 _CHALLENGE = b"key-pair-consistency-check"
@@ -54,7 +54,7 @@ def verify_key_pair(private_key: PrivateKeyTypes, certificate: x509.Certificate)
     do certificado, assinando um desafio e conferindo a assinatura.
 
     Complementa :func:`verify_strategy`: aquela
-    função exige uma :class:`~hubsaude_client.ports.SigningStrategy` já
+    função exige uma :class:`~hubsaude_cliente.ports.SigningStrategy` já
     construída (e só consegue validar quando ela é uma
     ``PrivateKeySigningStrategy``); esta aceita a chave privada
     diretamente, para quem monta a própria estratégia fora do builder

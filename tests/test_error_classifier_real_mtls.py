@@ -6,7 +6,7 @@ com instâncias de ``ssl.SSLError`` construídas a mão.
 Este arquivo valida a heurística contra um handshake mTLS
 real com certificado de cliente rejeitado (complementando os testes que
 usam ``ssl.SSLError`` simulado), usando
-``hubsaude_client.ssl_context_factory.build_ssl_context`` (mesmo caminho
+``hubsaude_cliente.ssl_context_factory.build_ssl_context`` (mesmo caminho
 de produção) para o lado do cliente, contra um servidor loopback que
 exige certificado de cliente de uma CA que ele deliberadamente não
 confia -- ver ``tests/conftest.py::real_mtls_client_cert_rejection``.
@@ -23,7 +23,7 @@ import ssl
 
 import pytest
 
-from hubsaude_client.error_classifier import (
+from hubsaude_cliente.error_classifier import (
     CertRejectionConfidence,
     is_likely_client_certificate_rejection,
     is_transient_network_failure,

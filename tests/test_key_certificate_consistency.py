@@ -8,9 +8,9 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
 
-from hubsaude_client import key_certificate_consistency, pem_loader
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.private_key_signing_strategy import PrivateKeySigningStrategy
+from hubsaude_cliente import key_certificate_consistency, pem_loader
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.private_key_signing_strategy import PrivateKeySigningStrategy
 
 
 def test_verify_strategy_accepts_matching_key_and_certificate(fake_pem_pair) -> None:

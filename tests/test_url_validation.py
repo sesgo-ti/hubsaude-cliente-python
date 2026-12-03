@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.url_validation import require_https_scheme
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.url_validation import require_https_scheme
 
 
 def test_require_https_scheme_accepts_https() -> None:

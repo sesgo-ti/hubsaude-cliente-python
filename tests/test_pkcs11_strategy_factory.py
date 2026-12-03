@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from hubsaude_client import strategy_factory
-from hubsaude_client.exceptions import SigningError, SmartTokenError
-from hubsaude_client.ports import SigningStrategy
+from hubsaude_cliente import strategy_factory
+from hubsaude_cliente.exceptions import SigningError, SmartTokenError
+from hubsaude_cliente.ports import SigningStrategy
 from tests.pkcs11_softhsm_helper import (
     _pkcs11_lib,  # noqa: F401  (fixture, used transitively by softhsm2_token)
     softhsm2_available,

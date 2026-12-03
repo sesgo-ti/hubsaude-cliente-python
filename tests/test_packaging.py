@@ -9,4 +9,4 @@ from importlib.resources import files
 def test_package_ships_py_typed_marker() -> None:
     """PEP 561: sem o marcador ``py.typed``, mypy/pyright de quem instala a
     lib ignoram as anotações de tipo (o pacote é tratado como não tipado)."""
-    assert files("hubsaude_client").joinpath("py.typed").is_file()
+    assert files("hubsaude_cliente").joinpath("py.typed").is_file()

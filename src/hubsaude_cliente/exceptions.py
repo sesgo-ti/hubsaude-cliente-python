@@ -1,4 +1,4 @@
-"""Exceções de domínio do hubsaude_client.
+"""Exceções de domínio do hubsaude_cliente.
 
 O nome oficial da exceção-base é ``SmartTokenError``, NÃO
 ``SmartTokenException``, seguindo a convenção Python de sufixo ``Error``

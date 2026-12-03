@@ -25,9 +25,9 @@ from __future__ import annotations
 import hashlib
 from typing import Callable
 
-from hubsaude_client._log import get_logger
-from hubsaude_client.algorithms import resolve
-from hubsaude_client.exceptions import SigningError
+from hubsaude_cliente._log import get_logger
+from hubsaude_cliente.algorithms import resolve
+from hubsaude_cliente.exceptions import SigningError
 
 # Logger compartilhado com o restante da lib (ver _log.py) -- este módulo
 # não deve usar logging.getLogger(__name__) diretamente (ver contrato de

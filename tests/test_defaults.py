@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from hubsaude_client import defaults
+from hubsaude_cliente import defaults
 
 
 def test_assertion_ttl() -> None:

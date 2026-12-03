@@ -102,7 +102,7 @@ def request_token_directo(
         ssl_context: contexto TLS/mTLS já configurado com o certificado
             do simulador como trust anchor e o certificado/chave do
             cliente de teste (ex.: via
-            ``hubsaude_client.ssl_context_factory.build_ssl_context``).
+            ``hubsaude_cliente.ssl_context_factory.build_ssl_context``).
         scope: scope solicitado.
         timeout: timeout de conexão/leitura, em segundos.
 

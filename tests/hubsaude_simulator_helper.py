@@ -254,7 +254,7 @@ def extract_server_certificate(host: str, port: int, timeout: float = 5.0) -> x5
     """Extrai o certificado X.509 do servidor via handshake TLS com
     verificação desabilitada temporariamente (trust-all), para depois
     confiar nele "de verdade" via
-    ``hubsaude_client.ssl_context_factory.build_ssl_context(trusted_cert=...)``.
+    ``hubsaude_cliente.ssl_context_factory.build_ssl_context(trusted_cert=...)``.
 
     Args:
         host: hostname do servidor (ex.: ``"localhost"``).

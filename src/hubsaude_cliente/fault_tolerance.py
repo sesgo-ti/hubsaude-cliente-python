@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import timedelta
 
-from hubsaude_client.defaults import (
+from hubsaude_cliente.defaults import (
     DEFAULT_ASSERTION_TTL_SECONDS,
     DEFAULT_MAX_RETRIES,
     DEFAULT_TOKEN_CACHE_MARGIN_SECONDS,

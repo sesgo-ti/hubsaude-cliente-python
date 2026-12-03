@@ -21,9 +21,9 @@ from cryptography import x509
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.types import PrivateKeyTypes
 
-from hubsaude_client.defaults import DEFAULT_TLS_PROTOCOL
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.pem_loader import check_certificate_validity, load_certificate
+from hubsaude_cliente.defaults import DEFAULT_TLS_PROTOCOL
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.pem_loader import check_certificate_validity, load_certificate
 
 _TLS_VERSIONS: dict[str, ssl.TLSVersion] = {
     "TLSv1.2": ssl.TLSVersion.TLSv1_2,

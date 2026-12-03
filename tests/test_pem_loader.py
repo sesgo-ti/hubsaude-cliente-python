@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
 
-from hubsaude_client import pem_loader
-from hubsaude_client.exceptions import SmartTokenError
+from hubsaude_cliente import pem_loader
+from hubsaude_cliente.exceptions import SmartTokenError
 
 
 def test_load_private_key_rsa_unencrypted(fake_pem_pair) -> None:

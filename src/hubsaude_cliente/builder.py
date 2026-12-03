@@ -86,9 +86,9 @@ from typing import TYPE_CHECKING
 from cryptography import x509
 from cryptography.hazmat.primitives.asymmetric.types import PrivateKeyTypes
 
-from hubsaude_client import algorithms, key_certificate_consistency, pem_loader, strategy_factory
-from hubsaude_client._log import get_logger
-from hubsaude_client.defaults import (
+from hubsaude_cliente import algorithms, key_certificate_consistency, pem_loader, strategy_factory
+from hubsaude_cliente._log import get_logger
+from hubsaude_cliente.defaults import (
     DEFAULT_ASSERTION_TTL_SECONDS,
     DEFAULT_CONNECT_TIMEOUT_SECONDS,
     DEFAULT_JWT_ALGORITHM,
@@ -98,13 +98,13 @@ from hubsaude_client.defaults import (
     DEFAULT_TOKEN_CACHE_MARGIN_SECONDS,
     DEFAULT_TOKEN_CACHE_MAX_ENTRIES,
 )
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.fault_tolerance import FaultToleranceConfig
-from hubsaude_client.ports import SigningStrategy, TlsContextProvider
-from hubsaude_client.settings import SigningSettings
-from hubsaude_client.tls_settings import TlsSettings
-from hubsaude_client.token_cache import TokenCacheStrategy
-from hubsaude_client.url_validation import require_https_scheme
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.fault_tolerance import FaultToleranceConfig
+from hubsaude_cliente.ports import SigningStrategy, TlsContextProvider
+from hubsaude_cliente.settings import SigningSettings
+from hubsaude_cliente.tls_settings import TlsSettings
+from hubsaude_cliente.token_cache import TokenCacheStrategy
+from hubsaude_cliente.url_validation import require_https_scheme
 
 if TYPE_CHECKING:
     # Só resolvido por mypy/type checkers -- não importar em runtime aqui.
@@ -115,7 +115,7 @@ if TYPE_CHECKING:
     # builder.py). Por isso este import fica restrito a type checking, e
     # o import em runtime de SmartTokenClient (usado em build(), abaixo)
     # e tardio -- dentro do método, não no topo do módulo.
-    from hubsaude_client.client import SmartTokenClient
+    from hubsaude_cliente.client import SmartTokenClient
 
 #: TTL RECOMENDADO (RF-01 item 4, "DEVERIA"): o servidor rejeita
 #: exp > iat + 300s. Valores acima disso não são rejeitados por este
@@ -566,7 +566,7 @@ class SmartTokenClientBuilder:
         # ciclo real de import com client.py, que importa HubContext deste
         # módulo sob o próprio TYPE_CHECKING dele -- ver comentário junto
         # ao import sob TYPE_CHECKING no topo deste arquivo.
-        from hubsaude_client.client import SmartTokenClient as _SmartTokenClient
+        from hubsaude_cliente.client import SmartTokenClient as _SmartTokenClient
 
         return _SmartTokenClient(
             client_id=client_id,

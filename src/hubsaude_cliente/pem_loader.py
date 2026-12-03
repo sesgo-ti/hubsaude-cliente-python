@@ -18,7 +18,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from cryptography.hazmat.primitives.asymmetric.types import PrivateKeyTypes
 
-from hubsaude_client.exceptions import SmartTokenError
+from hubsaude_cliente.exceptions import SmartTokenError
 
 MIN_RSA_KEY_BITS = 2048
 MIN_EC_FIELD_BITS = 256

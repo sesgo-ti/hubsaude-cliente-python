@@ -1,7 +1,7 @@
 """Testes de ``builder.SmartTokenClientBuilder``.
 
 Nota sobre o fake de ``client.py``: ``build()`` faz um import tardio de
-``hubsaude_client.client.SmartTokenClient`` (ver docstring de
+``hubsaude_cliente.client.SmartTokenClient`` (ver docstring de
 ``builder.py``, que explica o motivo -- quebrar um ciclo de import real
 entre os dois módulos). Para testar a construção mínima válida sem
 acoplar os testes do builder aos detalhes internos da implementação
@@ -27,14 +27,14 @@ from datetime import timedelta
 
 import pytest
 
-from hubsaude_client import strategy_factory
-from hubsaude_client.builder import HubContext, SmartTokenClientBuilder
-from hubsaude_client.defaults import DEFAULT_TOKEN_CACHE_MARGIN_SECONDS
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.fault_tolerance import FaultToleranceConfig
-from hubsaude_client.pkcs11_signing_strategy import Pkcs11SigningStrategy
-from hubsaude_client.private_key_signing_strategy import PrivateKeySigningStrategy
-from hubsaude_client.token_cache import TokenCacheStrategy
+from hubsaude_cliente import strategy_factory
+from hubsaude_cliente.builder import HubContext, SmartTokenClientBuilder
+from hubsaude_cliente.defaults import DEFAULT_TOKEN_CACHE_MARGIN_SECONDS
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.fault_tolerance import FaultToleranceConfig
+from hubsaude_cliente.pkcs11_signing_strategy import Pkcs11SigningStrategy
+from hubsaude_cliente.private_key_signing_strategy import PrivateKeySigningStrategy
+from hubsaude_cliente.token_cache import TokenCacheStrategy
 
 from .fakes import FakeSigningStrategy, FakeTlsContextProvider
 from .pkcs11_softhsm_helper import (
@@ -70,15 +70,15 @@ class _FakeSmartTokenClient:
 
 @pytest.fixture
 def fake_smart_token_client_module(monkeypatch: pytest.MonkeyPatch) -> type[_FakeSmartTokenClient]:
-    """Injeta um ``hubsaude_client.client`` fake em ``sys.modules``.
+    """Injeta um ``hubsaude_cliente.client`` fake em ``sys.modules``.
 
     Permite testar ``SmartTokenClientBuilder.build()`` de ponta a ponta
     (import tardio incluído) isolado dos detalhes internos da
     implementação real de ``client.py`` -- ver docstring do módulo.
     """
-    fake_module = types.ModuleType("hubsaude_client.client")
+    fake_module = types.ModuleType("hubsaude_cliente.client")
     fake_module.SmartTokenClient = _FakeSmartTokenClient  # type: ignore[attr-defined]
-    monkeypatch.setitem(sys.modules, "hubsaude_client.client", fake_module)
+    monkeypatch.setitem(sys.modules, "hubsaude_cliente.client", fake_module)
     return _FakeSmartTokenClient
 
 
@@ -221,7 +221,7 @@ def test_returns_self_for_chaining() -> None:
 def test_logs_debug_when_building(
     caplog: pytest.LogCaptureFixture, fake_smart_token_client_module: type[_FakeSmartTokenClient]
 ) -> None:
-    with caplog.at_level(logging.DEBUG, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.DEBUG, logger="hubsaude_cliente.SmartTokenClient"):
         _valid_builder().build()
 
     assert any(CLIENT_ID in record.message for record in caplog.records)
@@ -693,7 +693,7 @@ def test_server_trust_anchor_with_path_builds_client(
 def test_server_trust_anchor_with_certificate_object_builds_client(
     fake_pem_pair, fake_smart_token_client_module: type[_FakeSmartTokenClient]
 ) -> None:
-    from hubsaude_client import pem_loader
+    from hubsaude_cliente import pem_loader
 
     cert = pem_loader.load_certificate(fake_pem_pair["cert"])
     client = (
@@ -825,7 +825,7 @@ def test_signing_strategy_accepts_pkcs11_strategy_end_to_end(
 def test_warns_but_does_not_raise_when_ttl_exceeds_recommended(
     caplog: pytest.LogCaptureFixture, fake_smart_token_client_module: type[_FakeSmartTokenClient]
 ) -> None:
-    with caplog.at_level(logging.WARNING, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.WARNING, logger="hubsaude_cliente.SmartTokenClient"):
         client = _valid_builder().assertion_ttl_seconds(600).build()
 
     assert client.fault_tolerance.assertion_ttl_seconds == 600

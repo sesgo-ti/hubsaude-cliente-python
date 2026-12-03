@@ -20,7 +20,7 @@ from __future__ import annotations
 from typing import Final
 from urllib.parse import urlsplit
 
-from hubsaude_client.exceptions import SmartTokenError
+from hubsaude_cliente.exceptions import SmartTokenError
 
 _REQUIRED_URL_SCHEME: Final[str] = "https"
 

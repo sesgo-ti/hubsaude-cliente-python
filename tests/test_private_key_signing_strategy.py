@@ -3,9 +3,9 @@ from __future__ import annotations
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa, utils
 
-from hubsaude_client.exceptions import SigningError, SmartTokenError
-from hubsaude_client.ports import SigningStrategy
-from hubsaude_client.private_key_signing_strategy import PrivateKeySigningStrategy
+from hubsaude_cliente.exceptions import SigningError, SmartTokenError
+from hubsaude_cliente.ports import SigningStrategy
+from hubsaude_cliente.private_key_signing_strategy import PrivateKeySigningStrategy
 
 
 def test_satisfies_signing_strategy_protocol() -> None:
@@ -93,7 +93,7 @@ def test_sign_wraps_unexpected_error_in_signing_error(monkeypatch: pytest.Monkey
     def _boom(*_args: object, **_kwargs: object) -> bytes:
         raise ValueError("erro inesperado na conversão da assinatura")
 
-    monkeypatch.setattr("hubsaude_client.private_key_signing_strategy.algorithms.encode_p1363", _boom)
+    monkeypatch.setattr("hubsaude_cliente.private_key_signing_strategy.algorithms.encode_p1363", _boom)
     with pytest.raises(SigningError, match="Falha ao assinar dados"):
         strategy.sign(b"data")
 

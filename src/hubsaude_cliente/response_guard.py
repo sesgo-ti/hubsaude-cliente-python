@@ -44,10 +44,10 @@ from typing import Final
 
 import httpx
 
-from hubsaude_client._log import get_logger
-from hubsaude_client.defaults import DEFAULT_EXPIRES_IN_SECONDS
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.trace import TraceContext
+from hubsaude_cliente._log import get_logger
+from hubsaude_cliente.defaults import DEFAULT_EXPIRES_IN_SECONDS
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.trace import TraceContext
 
 #: Limite máximo padrão do corpo da resposta do token endpoint, em bytes.
 #: Mantido local (não em defaults.py): ``discovery.py`` (Tarefa 3/B6, já

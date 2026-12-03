@@ -6,16 +6,16 @@ import logging
 import httpx
 import pytest
 
-from hubsaude_client.defaults import DEFAULT_EXPIRES_IN_SECONDS
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.response_guard import (
+from hubsaude_cliente.defaults import DEFAULT_EXPIRES_IN_SECONDS
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.response_guard import (
     MAX_EXPIRES_IN_SECONDS,
     MAX_RESPONSE_BODY_BYTES,
     TokenResponse,
     TokenResponseGuard,
     sanitize_expires_in,
 )
-from hubsaude_client.trace import TraceContext
+from hubsaude_cliente.trace import TraceContext
 
 ENDPOINT = "https://auth.example/token"
 
@@ -127,7 +127,7 @@ def test_logs_warning_when_body_is_truncated(trace: TraceContext, caplog: pytest
     guard = TokenResponseGuard(max_response_body_bytes=10)
     response = _fake_response(b"x" * 1000)
 
-    with caplog.at_level(logging.WARNING, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.WARNING, logger="hubsaude_cliente.SmartTokenClient"):
         with pytest.raises(SmartTokenError):
             guard.read_body(response, trace)
 
@@ -191,7 +191,7 @@ def test_sanitize_expires_in_at_ceiling_is_preserved() -> None:
 
 
 def test_sanitize_expires_in_logs_warning_when_above_ceiling(caplog: pytest.LogCaptureFixture) -> None:
-    with caplog.at_level(logging.WARNING, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.WARNING, logger="hubsaude_cliente.SmartTokenClient"):
         sanitize_expires_in(200_000)
 
     assert any(record.levelno == logging.WARNING for record in caplog.records)
@@ -199,7 +199,7 @@ def test_sanitize_expires_in_logs_warning_when_above_ceiling(caplog: pytest.LogC
 
 
 def test_sanitize_expires_in_does_not_log_when_absent(caplog: pytest.LogCaptureFixture) -> None:
-    with caplog.at_level(logging.WARNING, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.WARNING, logger="hubsaude_cliente.SmartTokenClient"):
         sanitize_expires_in(None)
 
     assert not any(record.levelno == logging.WARNING for record in caplog.records)
@@ -213,7 +213,7 @@ def test_sanitize_expires_in_includes_trace_id_when_invalid(trace: TraceContext)
 def test_sanitize_expires_in_includes_trace_id_in_ceiling_warning(
     trace: TraceContext, caplog: pytest.LogCaptureFixture
 ) -> None:
-    with caplog.at_level(logging.WARNING, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.WARNING, logger="hubsaude_cliente.SmartTokenClient"):
         sanitize_expires_in(200_000, trace)
 
     assert any(trace.trace_id in record.getMessage() for record in caplog.records)

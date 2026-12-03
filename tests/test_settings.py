@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from hubsaude_client.settings import ResolvedSigning, SigningSettings
+from hubsaude_cliente.settings import ResolvedSigning, SigningSettings
 
 
 def test_default_jwt_algorithm_is_rs384() -> None:
@@ -73,11 +73,11 @@ def test_private_key_password_is_bytearray_and_zeroed_after_resolve(fake_encrypt
 
 def test_re_exported_from_init() -> None:
     """SigningSettings/ResolvedSigning/TlsSettings devem ser acessíveis
-    direto de hubsaude_client, não só do submódulo -- Step 4."""
-    import hubsaude_client
+    direto de hubsaude_cliente, não só do submódulo -- Step 4."""
+    import hubsaude_cliente
 
-    assert hubsaude_client.SigningSettings is SigningSettings
-    assert hubsaude_client.ResolvedSigning is ResolvedSigning
-    from hubsaude_client.tls_settings import TlsSettings as _TlsSettings
+    assert hubsaude_cliente.SigningSettings is SigningSettings
+    assert hubsaude_cliente.ResolvedSigning is ResolvedSigning
+    from hubsaude_cliente.tls_settings import TlsSettings as _TlsSettings
 
-    assert hubsaude_client.TlsSettings is _TlsSettings
+    assert hubsaude_cliente.TlsSettings is _TlsSettings

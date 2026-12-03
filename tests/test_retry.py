@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from hubsaude_client.retry import compute_retry_delay_seconds
+from hubsaude_cliente.retry import compute_retry_delay_seconds
 
 
 @pytest.mark.parametrize(

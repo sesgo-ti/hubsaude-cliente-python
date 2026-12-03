@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import ssl
 
-from hubsaude_client.ports import SigningStrategy, TlsContextProvider
+from hubsaude_cliente.ports import SigningStrategy, TlsContextProvider
 
 from .fakes import FakeTlsContextProvider
 

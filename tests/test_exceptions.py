@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from hubsaude_client.exceptions import SigningError, SmartTokenError
+from hubsaude_cliente.exceptions import SigningError, SmartTokenError
 
 
 def test_smart_token_error_message_only() -> None:

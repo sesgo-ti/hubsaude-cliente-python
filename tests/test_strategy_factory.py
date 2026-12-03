@@ -3,10 +3,10 @@ from __future__ import annotations
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from hubsaude_client import strategy_factory
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.ports import SigningStrategy
-from hubsaude_client.private_key_signing_strategy import PrivateKeySigningStrategy
+from hubsaude_cliente import strategy_factory
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.ports import SigningStrategy
+from hubsaude_cliente.private_key_signing_strategy import PrivateKeySigningStrategy
 
 
 def test_from_private_key_returns_signing_strategy() -> None:

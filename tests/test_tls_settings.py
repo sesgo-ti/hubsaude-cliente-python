@@ -3,7 +3,7 @@ from __future__ import annotations
 import ssl
 from unittest.mock import MagicMock, patch
 
-from hubsaude_client.tls_settings import TlsSettings
+from hubsaude_cliente.tls_settings import TlsSettings
 
 
 def test_default_tls_protocol_is_tls13() -> None:
@@ -17,7 +17,7 @@ def test_custom_ssl_context_takes_precedence_over_everything() -> None:
     assert settings.resolve_ssl_context() is custom_context
 
 
-@patch("hubsaude_client.ssl_context_factory.build_ssl_context")
+@patch("hubsaude_cliente.ssl_context_factory.build_ssl_context")
 def test_resolve_without_mtls_delegates_unidirectional(mock_build) -> None:
     mock_build.return_value = MagicMock(spec=ssl.SSLContext)
     settings = TlsSettings()
@@ -29,7 +29,7 @@ def test_resolve_without_mtls_delegates_unidirectional(mock_build) -> None:
     assert kwargs["client_cert"] is None
 
 
-@patch("hubsaude_client.ssl_context_factory.build_ssl_context")
+@patch("hubsaude_cliente.ssl_context_factory.build_ssl_context")
 def test_resolve_with_mtls_material_passes_client_key_and_cert(mock_build) -> None:
     mock_build.return_value = MagicMock(spec=ssl.SSLContext)
     fake_key = MagicMock()
@@ -41,7 +41,7 @@ def test_resolve_with_mtls_material_passes_client_key_and_cert(mock_build) -> No
     assert kwargs["client_cert"] is fake_cert
 
 
-@patch("hubsaude_client.ssl_context_factory.build_ssl_context")
+@patch("hubsaude_cliente.ssl_context_factory.build_ssl_context")
 def test_resolve_with_trust_anchor_in_memory_passes_trusted_cert(mock_build) -> None:
     mock_build.return_value = MagicMock(spec=ssl.SSLContext)
     trust_anchor = MagicMock()

@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from hubsaude_client.trace import TraceContext
+from hubsaude_cliente.trace import TraceContext
 
 _HEX32 = re.compile(r"^[0-9a-f]{32}$")
 _HEX16 = re.compile(r"^[0-9a-f]{16}$")
