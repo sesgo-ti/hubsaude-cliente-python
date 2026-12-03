@@ -1,6 +1,6 @@
 # hubsaude-cliente-python
 
-[![Version](https://img.shields.io/badge/Version-0.1.0-yellow)](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.1.1-yellow)](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/CHANGELOG.md)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-blue)](https://www.python.org/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
@@ -20,7 +20,7 @@ HSM/PKCS#11 já implementados), configuração TLS/mTLS (`TlsContextProvider`
 customizado), tolerância a falhas com retry exponencial, cache de token
 por scope e propagação de contexto de trace W3C.
 
-**Status:** `0.1.0`, em desenvolvimento iterativo, seguindo para  
+**Status:** `0.1.1`, em desenvolvimento iterativo, seguindo para  
 a fase de testes.
 
 ## Dependência

@@ -7,6 +7,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Unreleased]
 
+## [Released]
+
+## [0.1.1] - 2026-12-03
+
+Primeira versão publicada no PyPI (`pip install hubsaude-client`). Sem
+mudanças na API pública em relação à `0.1.0`.
+
 ### Adicionado
 
 - `CHANGELOG.md` (este arquivo) e badge de versão no topo do README.
@@ -44,8 +51,6 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - README: contagem das fontes de chave com factory pronta (cinco, não
   quatro) e a lista de onde o tamanho mínimo de chave é validado, que
   omitia `from_private_key`.
-
-## [Released]
 
 ## [0.1.0] - 2026-09-21
 
