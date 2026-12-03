@@ -60,6 +60,7 @@ def from_pem_file(
     Raises:
         SmartTokenError: se o formato não for válido ou a senha for incorreta.
     """
+    pem_loader.require_mutable_password(password)
     key = pem_loader.load_private_key(path, password)
     return PrivateKeySigningStrategy(key, jwt_algorithm)
 
@@ -86,6 +87,7 @@ def from_pem_string(
     Returns:
         Estratégia de assinatura configurada.
     """
+    pem_loader.require_mutable_password(password)
     key = pem_loader.load_private_key_from_string(pem_content, password, source)
     return PrivateKeySigningStrategy(key, jwt_algorithm)
 
@@ -107,6 +109,7 @@ def from_pkcs12(data: bytes | Path, password: bytearray, jwt_algorithm: str = DE
         SmartTokenError: se a senha for incorreta, o arquivo for inválido,
             ou o bundle não contiver chave privada.
     """
+    pem_loader.require_mutable_password(password, optional=False)
     raw = data.read_bytes() if isinstance(data, Path) else data
     try:
         # A lib cryptography exige `bytes` (imutável) neste parâmetro; a cópia
@@ -213,6 +216,7 @@ def load_pkcs12_key_and_certificate(
         SmartTokenError: se a senha for incorreta, o arquivo for inválido,
             ou o bundle não contiver chave privada ou certificado.
     """
+    pem_loader.require_mutable_password(password, optional=False)
     raw = data.read_bytes() if isinstance(data, Path) else data
     try:
         private_key, certificate, _additional = pkcs12.load_key_and_certificates(raw, bytes(password))

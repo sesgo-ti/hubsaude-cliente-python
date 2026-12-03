@@ -406,9 +406,11 @@ class SmartTokenClientBuilder:
                 reutiliza-la.
 
         Raises:
-            SmartTokenError: em :meth:`build`, se o arquivo não existir, o
-                formato for inválido, ou a senha for incorreta.
+            SmartTokenError: nesta chamada, se a senha não for ``bytearray``;
+                em :meth:`build`, se o arquivo não existir, o formato for
+                inválido, ou a senha for incorreta.
         """
+        pem_loader.require_mutable_password(password)
         self._private_key_pem_path = Path(path)
         self._private_key_pem_password = password
         return self
@@ -458,9 +460,11 @@ class SmartTokenClientBuilder:
                 projeto -- ver docstring de ``strategy_factory``).
 
         Raises:
-            SmartTokenError: em :meth:`build`, se a senha for incorreta, o
-                arquivo for inválido, ou o bundle não contiver chave/certificado.
+            SmartTokenError: nesta chamada, se a senha não for ``bytearray``;
+                em :meth:`build`, se a senha for incorreta, o arquivo for
+                inválido, ou o bundle não contiver chave/certificado.
         """
+        pem_loader.require_mutable_password(password, optional=False)
         self._client_key_store_path = Path(path)
         self._client_key_store_password = password
         return self

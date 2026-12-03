@@ -117,3 +117,30 @@ def test_from_pkcs11_invalid_module_path_raises() -> None:
             key_label="qualquer",
             user_pin="0000",
         )
+
+
+# ---------------------------------------------------------------------------
+# Tipo da senha: só bytearray (mutável, zerável em memória)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("password", ["senha-correta-123", b"senha-correta-123"])
+def test_from_pem_file_rejects_immutable_password_with_clear_message(fake_encrypted_pem_key, password) -> None:
+    with pytest.raises(SmartTokenError, match="bytearray"):
+        strategy_factory.from_pem_file(fake_encrypted_pem_key["key"], password=password)  # type: ignore[arg-type]
+
+
+def test_from_pem_string_rejects_str_password(fake_encrypted_pem_key) -> None:
+    pem = fake_encrypted_pem_key["key"].read_text()
+    with pytest.raises(SmartTokenError, match="bytearray"):
+        strategy_factory.from_pem_string(pem, password="senha-correta-123")  # type: ignore[arg-type]
+
+
+def test_from_pkcs12_rejects_str_password(fake_pkcs12_bundle) -> None:
+    with pytest.raises(SmartTokenError, match="bytearray"):
+        strategy_factory.from_pkcs12(fake_pkcs12_bundle["path"], "senha")  # type: ignore[arg-type]
+
+
+def test_load_pkcs12_rejects_str_password(fake_pkcs12_bundle) -> None:
+    with pytest.raises(SmartTokenError, match="bytearray"):
+        strategy_factory.load_pkcs12_key_and_certificate(fake_pkcs12_bundle["path"], "senha")  # type: ignore[arg-type]

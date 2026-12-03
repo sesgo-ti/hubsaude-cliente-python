@@ -830,3 +830,21 @@ def test_warns_but_does_not_raise_when_ttl_exceeds_recommended(
 
     assert client.fault_tolerance.assertion_ttl_seconds == 600
     assert any(record.levelno == logging.WARNING for record in caplog.records)
+
+
+# ---------------------------------------------------------------------------
+# Tipo da senha: falha na própria chamada do builder, com mensagem clara
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("password", ["senha-correta-123", b"senha-correta-123"])
+def test_private_key_pem_rejects_immutable_password_at_call_site(fake_encrypted_pem_key, password) -> None:
+    with pytest.raises(SmartTokenError, match=r"bytearray\(") as excinfo:
+        SmartTokenClientBuilder().private_key_pem(fake_encrypted_pem_key["key"], password=password)  # type: ignore[arg-type]
+    assert "senha-correta-123" not in str(excinfo.value)  # nunca ecoa o segredo
+
+
+@pytest.mark.parametrize("password", ["senha", b"senha"])
+def test_client_key_store_rejects_immutable_password_at_call_site(fake_pkcs12_bundle, password) -> None:
+    with pytest.raises(SmartTokenError, match=r"bytearray\("):
+        SmartTokenClientBuilder().client_key_store(fake_pkcs12_bundle["path"], password)  # type: ignore[arg-type]
