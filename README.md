@@ -1,6 +1,6 @@
 # hubsaude-cliente-python
 
-[![Version](https://img.shields.io/badge/Version-0.1.0-yellow)](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.1.1-yellow)](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/CHANGELOG.md)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-blue)](https://www.python.org/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
@@ -20,7 +20,7 @@ HSM/PKCS#11 já implementados), configuração TLS/mTLS (`TlsContextProvider`
 customizado), tolerância a falhas com retry exponencial, cache de token
 por scope e propagação de contexto de trace W3C.
 
-**Status:** `0.1.0`, em desenvolvimento iterativo, seguindo para  
+**Status:** `0.1.1`, em desenvolvimento iterativo, seguindo para  
 a fase de testes.
 
 ## Dependência
@@ -29,8 +29,9 @@ a fase de testes.
 pip install hubsaude-client
 ```
 
-Ainda não publicado no PyPI. Para usar a versão de desenvolvimento
-(branch `develop`), instale a partir do código-fonte:
+Publicado no [PyPI](https://pypi.org/project/hubsaude-client/). Para
+usar a versão de desenvolvimento (branch `develop`), instale a partir do
+código-fonte:
 
 ```bash
 git clone https://github.com/sesgo-ti/hubsaude-cliente-python.git
@@ -38,11 +39,11 @@ cd hubsaude-cliente-python
 pip install -e .
 ```
 
-Cada versão tagueada tem o sdist e a wheel anexados à
+Cada versão publicada também tem o sdist, a wheel e o SBOM CycloneDX
+anexados à
 [GitHub Release](https://github.com/sesgo-ti/hubsaude-cliente-python/releases)
 correspondente (ver
-[Publicação de nova versão](#publicação-de-nova-versão-release)), que
-podem ser instalados direto pela URL do artefato.
+[Publicação de nova versão](#publicação-de-nova-versão-release)).
 
 O extra opcional `hsm` (`pip install "hubsaude-client[hsm]"`) traz a
 dependência `python-pkcs11`, necessária apenas para quem usa
