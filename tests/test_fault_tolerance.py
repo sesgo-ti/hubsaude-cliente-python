@@ -4,12 +4,12 @@ from datetime import timedelta
 
 import pytest
 
-from hubsaude_client.defaults import (
+from hubsaude_cliente.defaults import (
     DEFAULT_ASSERTION_TTL_SECONDS,
     DEFAULT_MAX_RETRIES,
     DEFAULT_TOKEN_CACHE_MARGIN_SECONDS,
 )
-from hubsaude_client.fault_tolerance import FaultToleranceConfig
+from hubsaude_cliente.fault_tolerance import FaultToleranceConfig
 
 
 def _config(assertion_ttl_seconds: int, token_cache_margin_seconds: int, max_retries: int) -> FaultToleranceConfig:

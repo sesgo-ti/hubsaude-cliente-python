@@ -6,7 +6,7 @@ import ssl
 import httpx
 import pytest
 
-from hubsaude_client.error_classifier import (
+from hubsaude_cliente.error_classifier import (
     HTTP_TOO_MANY_REQUESTS,
     CertRejectionConfidence,
     ErrorClassifier,
@@ -14,8 +14,8 @@ from hubsaude_client.error_classifier import (
     is_transient_network_failure,
     sanitize_error_response,
 )
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.trace import TraceContext
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.trace import TraceContext
 
 CLIENT_ID = "cliente-teste"
 ENDPOINT = "https://auth.example/token"
@@ -228,11 +228,36 @@ def test_returns_the_exception_when_transient(classifier: ErrorClassifier, trace
     assert classifier.retriable_or_reraise(timeout, trace) is timeout
 
 
-def test_reraises_when_not_transient(classifier: ErrorClassifier, trace: TraceContext) -> None:
+def test_converts_non_transient_failure_into_smart_token_error(
+    classifier: ErrorClassifier, trace: TraceContext
+) -> None:
+    """Falha de transporte não retriável vira SmartTokenError (RF-19): quem
+    integra trata um único tipo de erro e não precisa importar httpx."""
     not_transient = httpx.RequestError("disco cheio")
-    with pytest.raises(httpx.RequestError) as excinfo:
+    with pytest.raises(SmartTokenError) as excinfo:
         classifier.retriable_or_reraise(not_transient, trace)
-    assert excinfo.value is not_transient
+    assert excinfo.value.__cause__ is not_transient
+    message = str(excinfo.value)
+    assert trace.trace_id in message
+    assert "disco cheio" in message
+    assert "server_trust_anchor" not in message
+
+
+def test_server_certificate_verification_failure_gets_trust_guidance(
+    classifier: ErrorClassifier, trace: TraceContext
+) -> None:
+    """O cliente rejeitou o certificado do SERVIDOR: a mensagem aponta o
+    trust store / server_trust_anchor, não o certificado de cliente."""
+    verify_failure = ssl.SSLCertVerificationError("certificate verify failed: self-signed certificate")
+    wrapped = httpx.ConnectError("[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed")
+    wrapped.__cause__ = verify_failure
+    with pytest.raises(SmartTokenError) as excinfo:
+        classifier.retriable_or_reraise(wrapped, trace)
+    assert excinfo.value.__cause__ is wrapped
+    message = str(excinfo.value)
+    assert "certificado do servidor" in message
+    assert "server_trust_anchor" in message
+    assert trace.trace_id in message
 
 
 def test_converts_mtls_rejection_into_smart_token_error_with_guidance(
@@ -258,7 +283,7 @@ def test_logs_error_on_mtls_rejection(
     mtls_failure = httpx.ConnectError("connection failed")
     mtls_failure.__cause__ = tls_failure
 
-    with caplog.at_level(logging.ERROR, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.ERROR, logger="hubsaude_cliente.SmartTokenClient"):
         with pytest.raises(SmartTokenError):
             classifier.retriable_or_reraise(mtls_failure, trace)
 
@@ -351,7 +376,7 @@ def test_returns_smart_token_error_instance(classifier: ErrorClassifier, trace: 
 def test_logs_warning_on_429(
     classifier: ErrorClassifier, trace: TraceContext, caplog: pytest.LogCaptureFixture
 ) -> None:
-    with caplog.at_level(logging.WARNING, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.WARNING, logger="hubsaude_cliente.SmartTokenClient"):
         classifier.http_failure(_fake_response(429, "{}"), trace)
 
     assert any(record.levelno == logging.WARNING for record in caplog.records)
@@ -360,7 +385,7 @@ def test_logs_warning_on_429(
 def test_logs_error_on_non_429_http_failure(
     classifier: ErrorClassifier, trace: TraceContext, caplog: pytest.LogCaptureFixture
 ) -> None:
-    with caplog.at_level(logging.ERROR, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.ERROR, logger="hubsaude_cliente.SmartTokenClient"):
         classifier.http_failure(_fake_response(401, "{}"), trace)
 
     assert any(record.levelno == logging.ERROR for record in caplog.records)

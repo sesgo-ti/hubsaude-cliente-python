@@ -32,7 +32,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
-from hubsaude_client.defaults import (
+from hubsaude_cliente.defaults import (
     DEFAULT_TOKEN_CACHE_MARGIN_SECONDS,
     DEFAULT_TOKEN_CACHE_MAX_ENTRIES,
 )

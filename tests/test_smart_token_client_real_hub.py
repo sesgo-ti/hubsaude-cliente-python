@@ -30,8 +30,8 @@ import os
 
 import pytest
 
-from hubsaude_client.builder import SmartTokenClientBuilder
-from hubsaude_client.exceptions import SmartTokenError
+from hubsaude_cliente.builder import SmartTokenClientBuilder
+from hubsaude_cliente.exceptions import SmartTokenError
 
 _DEFAULT_FHIR_BASE = "https://hub-homolog.saude.go.gov.br/"
 

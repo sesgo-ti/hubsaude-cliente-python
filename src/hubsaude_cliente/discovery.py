@@ -18,7 +18,7 @@ mesmos timeouts do cliente principal (RF-09 item 3), sem duplicar essa
 configuração aqui. Cada chamada gera seu próprio :class:`TraceContext`
 e envia o header ``traceparent`` (mesmo contrato de correlação usado
 pelo restante da lib — ver ``trace.py``); corpos de resposta de erro
-são sanitizados com :func:`hubsaude_client.error_classifier.sanitize_error_response`
+são sanitizados com :func:`hubsaude_cliente.error_classifier.sanitize_error_response`
 antes de compor a mensagem de exceção, para não vazar eventuais tokens
 presentes num corpo de erro inesperado.
 """
@@ -29,11 +29,11 @@ from typing import Any, Final
 
 import httpx
 
-from hubsaude_client._log import get_logger
-from hubsaude_client.error_classifier import sanitize_error_response
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.trace import TraceContext
-from hubsaude_client.url_validation import require_https_scheme
+from hubsaude_cliente._log import get_logger
+from hubsaude_cliente.error_classifier import sanitize_error_response
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.trace import TraceContext
+from hubsaude_cliente.url_validation import require_https_scheme
 
 #: Caminho fixo do documento de descoberta (SMART App Launch — Backend
 #: Services). Sempre relativo a raiz da URL base FHIR informada.

@@ -2,8 +2,8 @@
 SMART Backend Services (``client_credentials`` + ``private_key_jwt``,
 RFC 7523).
 
-O ponto de entrada é ``hubsaude_client.builder.SmartTokenClientBuilder``,
-que produz um ``hubsaude_client.client.SmartTokenClient`` já validado
+O ponto de entrada é ``hubsaude_cliente.builder.SmartTokenClientBuilder``,
+que produz um ``hubsaude_cliente.client.SmartTokenClient`` já validado
 (fail-fast) e pronto para assinar o ``client_assertion`` com o material
 criptográfico do estabelecimento e negociar o token no authorization
 server. O pacote reúne os colaboradores dessa jornada: estratégias de
@@ -14,8 +14,8 @@ resposta do token endpoint, configuração TLS/mTLS (via
 ``ssl.SSLContext`` pronto) e propagação de contexto de trace W3C.
 
 ``SmartTokenClientBuilder``/``SmartTokenClient`` não são reexportados
-aqui -- consumidores importam de ``hubsaude_client.builder``/
-``hubsaude_client.client`` diretamente (mesma convenção já usada pelos
+aqui -- consumidores importam de ``hubsaude_cliente.builder``/
+``hubsaude_cliente.client`` diretamente (mesma convenção já usada pelos
 demais colaboradores internos desta lib).
 
 A biblioteca é distribuída para consumidores externos; suas exceções de
@@ -25,11 +25,11 @@ credenciais.
 
 from __future__ import annotations
 
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.ports import SigningStrategy
-from hubsaude_client.settings import ResolvedSigning, SigningSettings
-from hubsaude_client.tls_settings import TlsSettings
-from hubsaude_client.trace import TraceContext
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.ports import SigningStrategy
+from hubsaude_cliente.settings import ResolvedSigning, SigningSettings
+from hubsaude_cliente.tls_settings import TlsSettings
+from hubsaude_cliente.trace import TraceContext
 
 __all__: list[str] = [
     "ResolvedSigning",

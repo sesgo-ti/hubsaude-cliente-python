@@ -1,7 +1,7 @@
 """Logger compartilhado por todos os colaboradores internos da lib.
 
 Contrato de observabilidade: quem filtra logs de fora filtra por
-"hubsaude_client.SmartTokenClient", não por módulo interno individual
+"hubsaude_cliente.SmartTokenClient", não por módulo interno individual
 (error_classifier, response_guard, discovery, etc). Um logger por módulo
 interno vazaria um detalhe de implementação (em qual módulo o log foi
 emitido) para um contrato que deve permanecer estável mesmo que a
@@ -17,7 +17,7 @@ import logging
 
 #: Nome fixo do logger compartilhado -- estável independente de como a
 #: implementação interna e dividida em módulos.
-LOGGER_NAME = "hubsaude_client.SmartTokenClient"
+LOGGER_NAME = "hubsaude_cliente.SmartTokenClient"
 
 # Prática recomendada para bibliotecas (ver "Configuring Logging for a
 # Library" na documentação do módulo logging): a lib não decide para onde

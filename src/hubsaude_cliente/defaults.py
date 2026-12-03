@@ -1,4 +1,4 @@
-"""Constantes DEFAULT_* neutras do hubsaude_client.
+"""Constantes DEFAULT_* neutras do hubsaude_cliente.
 
 Reunidas num módulo único, sem dono, para que nenhum colaborador
 interno precise depender de outro só para ler um valor padrão.

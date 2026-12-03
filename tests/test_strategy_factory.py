@@ -3,10 +3,10 @@ from __future__ import annotations
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
-from hubsaude_client import strategy_factory
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.ports import SigningStrategy
-from hubsaude_client.private_key_signing_strategy import PrivateKeySigningStrategy
+from hubsaude_cliente import strategy_factory
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.ports import SigningStrategy
+from hubsaude_cliente.private_key_signing_strategy import PrivateKeySigningStrategy
 
 
 def test_from_private_key_returns_signing_strategy() -> None:
@@ -117,3 +117,44 @@ def test_from_pkcs11_invalid_module_path_raises() -> None:
             key_label="qualquer",
             user_pin="0000",
         )
+
+
+# ---------------------------------------------------------------------------
+# Tipo da senha: só bytearray (mutável, zerável em memória)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("password", ["senha-correta-123", b"senha-correta-123"])
+def test_from_pem_file_rejects_immutable_password_with_clear_message(fake_encrypted_pem_key, password) -> None:
+    with pytest.raises(SmartTokenError, match="bytearray"):
+        strategy_factory.from_pem_file(fake_encrypted_pem_key["key"], password=password)  # type: ignore[arg-type]
+
+
+def test_from_pem_string_rejects_str_password(fake_encrypted_pem_key) -> None:
+    pem = fake_encrypted_pem_key["key"].read_text()
+    with pytest.raises(SmartTokenError, match="bytearray"):
+        strategy_factory.from_pem_string(pem, password="senha-correta-123")  # type: ignore[arg-type]
+
+
+def test_from_pkcs12_rejects_str_password(fake_pkcs12_bundle) -> None:
+    with pytest.raises(SmartTokenError, match="bytearray"):
+        strategy_factory.from_pkcs12(fake_pkcs12_bundle["path"], "senha")  # type: ignore[arg-type]
+
+
+def test_load_pkcs12_rejects_str_password(fake_pkcs12_bundle) -> None:
+    with pytest.raises(SmartTokenError, match="bytearray"):
+        strategy_factory.load_pkcs12_key_and_certificate(fake_pkcs12_bundle["path"], "senha")  # type: ignore[arg-type]
+
+
+def test_from_pkcs12_accepts_path_as_str(fake_pkcs12_bundle) -> None:
+    strategy = strategy_factory.from_pkcs12(
+        str(fake_pkcs12_bundle["path"]), fake_pkcs12_bundle["password"], jwt_algorithm="RS256"
+    )
+    assert len(strategy.sign(b"data")) > 0
+
+
+def test_load_pkcs12_accepts_path_as_str(fake_pkcs12_bundle) -> None:
+    key, certificate = strategy_factory.load_pkcs12_key_and_certificate(
+        str(fake_pkcs12_bundle["path"]), fake_pkcs12_bundle["password"]
+    )
+    assert key is not None and certificate is not None

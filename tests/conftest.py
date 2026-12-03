@@ -1,4 +1,4 @@
-"""Fixtures compartilhadas para a suíte de testes do hubsaude_client."""
+"""Fixtures compartilhadas para a suíte de testes do hubsaude_cliente."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import pytest
 @pytest.fixture(autouse=True)
 def _configure_test_logging(caplog: pytest.LogCaptureFixture) -> Iterator[None]:
     """Garante que os logs do pacote fiquem visíveis nos testes."""
-    caplog.set_level(logging.DEBUG, logger="hubsaude_client")
+    caplog.set_level(logging.DEBUG, logger="hubsaude_cliente")
     yield
 
 
@@ -293,7 +293,7 @@ def fake_pkcs12_bundle(tmp_path):
     )
     password = b"p12-senha-123"
     p12_bytes = pkcs12.serialize_key_and_certificates(
-        b"hubsaude-client", key, cert, None, serialization.BestAvailableEncryption(password)
+        b"hubsaude-cliente", key, cert, None, serialization.BestAvailableEncryption(password)
     )
     p12_path = tmp_path / "bundle.p12"
     p12_path.write_bytes(p12_bytes)
@@ -325,7 +325,7 @@ def fake_pkcs12_bundle_without_key(tmp_path):
     )
     password = b"p12-sem-chave-123"
     p12_bytes = pkcs12.serialize_key_and_certificates(
-        b"hubsaude-client-no-key", None, cert, None, serialization.BestAvailableEncryption(password)
+        b"hubsaude-cliente-no-key", None, cert, None, serialization.BestAvailableEncryption(password)
     )
     p12_path = tmp_path / "bundle_no_key.p12"
     p12_path.write_bytes(p12_bytes)
@@ -342,7 +342,7 @@ def fake_pkcs12_bundle_without_certificate(tmp_path):
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     password = b"p12-sem-certificado-123"
     p12_bytes = pkcs12.serialize_key_and_certificates(
-        b"hubsaude-client-no-cert", key, None, None, serialization.BestAvailableEncryption(password)
+        b"hubsaude-cliente-no-cert", key, None, None, serialization.BestAvailableEncryption(password)
     )
     p12_path = tmp_path / "bundle_no_cert.p12"
     p12_path.write_bytes(p12_bytes)
@@ -359,7 +359,7 @@ def real_mtls_client_cert_rejection(tmp_path):
     que: gera uma CA de servidor e uma CA de cliente *distintas* (o
     servidor só confia na própria), sobe um servidor TLS efêmero em
     ``127.0.0.1`` exigindo certificado de cliente, conecta usando
-    ``hubsaude_client.ssl_context_factory.build_ssl_context`` -- o mesmo
+    ``hubsaude_cliente.ssl_context_factory.build_ssl_context`` -- o mesmo
     caminho de produção usado pelo builder/client.py -- e devolve a
     exceção capturada do lado do cliente (``None`` se o handshake, ao
     contrário do esperado, tiver sucesso).
@@ -381,7 +381,7 @@ def real_mtls_client_cert_rejection(tmp_path):
     from cryptography.hazmat.primitives.asymmetric import rsa
     from cryptography.x509.oid import NameOID
 
-    from hubsaude_client import ssl_context_factory
+    from hubsaude_cliente import ssl_context_factory
 
     def _make_ca(cn: str):
         key = rsa.generate_private_key(public_exponent=65537, key_size=2048)

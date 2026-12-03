@@ -64,5 +64,5 @@ anonimato.
 
 ## Escopo
 
-Este documento cobre o artefato publicado como `hubsaude-client` no
+Este documento cobre o artefato publicado como `hubsaude-cliente` no
 PyPI (nome do pacote em `pyproject.toml`).

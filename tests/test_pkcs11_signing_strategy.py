@@ -4,7 +4,7 @@ import logging
 
 import pytest
 
-from hubsaude_client.pkcs11_signing_strategy import Pkcs11SigningStrategy
+from hubsaude_cliente.pkcs11_signing_strategy import Pkcs11SigningStrategy
 
 
 class _FakeSession:
@@ -21,7 +21,7 @@ def test_close_logs_warning_and_swallows_error_when_session_close_fails(
 ) -> None:
     strategy = Pkcs11SigningStrategy(session=_FakeSession(), key=object(), jwt_algorithm="ES256")
 
-    with caplog.at_level(logging.WARNING, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.WARNING, logger="hubsaude_cliente.SmartTokenClient"):
         strategy.close()  # não deve levantar exceção
 
     assert any(

@@ -18,12 +18,12 @@ from cryptography import x509
 from cryptography.hazmat.primitives.asymmetric.types import PrivateKeyTypes
 from cryptography.hazmat.primitives.serialization import pkcs12
 
-from hubsaude_client import pem_loader
-from hubsaude_client.defaults import DEFAULT_JWT_ALGORITHM
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.pkcs11_signing_strategy import Pkcs11SigningStrategy
-from hubsaude_client.ports import SigningStrategy
-from hubsaude_client.private_key_signing_strategy import PrivateKeySigningStrategy
+from hubsaude_cliente import pem_loader
+from hubsaude_cliente.defaults import DEFAULT_JWT_ALGORITHM
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.pkcs11_signing_strategy import Pkcs11SigningStrategy
+from hubsaude_cliente.ports import SigningStrategy
+from hubsaude_cliente.private_key_signing_strategy import PrivateKeySigningStrategy
 
 
 def from_private_key(private_key: PrivateKeyTypes, jwt_algorithm: str = DEFAULT_JWT_ALGORITHM) -> SigningStrategy:
@@ -60,6 +60,7 @@ def from_pem_file(
     Raises:
         SmartTokenError: se o formato não for válido ou a senha for incorreta.
     """
+    pem_loader.require_mutable_password(password)
     key = pem_loader.load_private_key(path, password)
     return PrivateKeySigningStrategy(key, jwt_algorithm)
 
@@ -86,15 +87,19 @@ def from_pem_string(
     Returns:
         Estratégia de assinatura configurada.
     """
+    pem_loader.require_mutable_password(password)
     key = pem_loader.load_private_key_from_string(pem_content, password, source)
     return PrivateKeySigningStrategy(key, jwt_algorithm)
 
 
-def from_pkcs12(data: bytes | Path, password: bytearray, jwt_algorithm: str = DEFAULT_JWT_ALGORITHM) -> SigningStrategy:
+def from_pkcs12(
+    data: bytes | Path | str, password: bytearray, jwt_algorithm: str = DEFAULT_JWT_ALGORITHM
+) -> SigningStrategy:
     """Cria estratégia a partir de bundle PKCS#12 (chave + certificado).
 
     Args:
-        data: conteúdo do arquivo PKCS#12, em bytes, ou o caminho do arquivo.
+        data: conteúdo do arquivo PKCS#12, em bytes, ou o caminho do arquivo
+            (``Path`` ou ``str``).
         password: senha do bundle. É consumida: o array é zerado ao final da
             chamada, em sucesso ou erro (RNF-03). O chamador não deve
             reutiliza-la.
@@ -107,7 +112,8 @@ def from_pkcs12(data: bytes | Path, password: bytearray, jwt_algorithm: str = DE
         SmartTokenError: se a senha for incorreta, o arquivo for inválido,
             ou o bundle não contiver chave privada.
     """
-    raw = data.read_bytes() if isinstance(data, Path) else data
+    pem_loader.require_mutable_password(password, optional=False)
+    raw = Path(data).read_bytes() if isinstance(data, (Path, str)) else data
     try:
         # A lib cryptography exige `bytes` (imutável) neste parâmetro; a cópia
         # temporária criada aqui fica sem outra referência viva assim que a
@@ -190,7 +196,7 @@ def from_pkcs11(
 
 
 def load_pkcs12_key_and_certificate(
-    data: bytes | Path, password: bytearray
+    data: bytes | Path | str, password: bytearray
 ) -> tuple[PrivateKeyTypes, x509.Certificate]:
     """Carrega chave privada E certificado de um bundle PKCS#12.
 
@@ -200,7 +206,8 @@ def load_pkcs12_key_and_certificate(
     precisar do certificado), use ``from_pkcs12`` diretamente.
 
     Args:
-        data: conteúdo do arquivo PKCS#12, em bytes, ou o caminho do arquivo.
+        data: conteúdo do arquivo PKCS#12, em bytes, ou o caminho do arquivo
+            (``Path`` ou ``str``).
         password: senha do bundle. É consumida: o array é zerado ao final
             da chamada, em sucesso ou erro (RNF-03). O chamador não deve
             reutiliza-la.
@@ -213,7 +220,8 @@ def load_pkcs12_key_and_certificate(
         SmartTokenError: se a senha for incorreta, o arquivo for inválido,
             ou o bundle não contiver chave privada ou certificado.
     """
-    raw = data.read_bytes() if isinstance(data, Path) else data
+    pem_loader.require_mutable_password(password, optional=False)
+    raw = Path(data).read_bytes() if isinstance(data, (Path, str)) else data
     try:
         private_key, certificate, _additional = pkcs12.load_key_and_certificates(raw, bytes(password))
     except ValueError as exc:

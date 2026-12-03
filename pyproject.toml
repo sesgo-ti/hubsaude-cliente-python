@@ -13,8 +13,8 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "hubsaude-client"
-version = "0.1.1"
+name = "hubsaude-cliente"
+version = "0.2.0"
 description = "Cliente Python SMART Backend Services (client_credentials + private_key_jwt) do HubSaúde"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -52,7 +52,7 @@ dev = ["pytest", "pytest-cov", "ruff", "black", "mypy", "bandit", "pip-audit", "
 
 # Aponta onde fica o código-fonte do pacote (pasta "src") para o build hatchling.
 [tool.hatch.build.targets.wheel]
-packages = ["src/hubsaude_client"]
+packages = ["src/hubsaude_cliente"]
 
 # Lista explícita do que entra no sdist. Sem ela, o hatchling inclui todo
 # arquivo não ignorado pelo .gitignore -- e um build feito numa cópia de
@@ -162,24 +162,24 @@ markers = [
 # assinatura são adicionados.
 # ------------------------------------------------------------------
 [tool.importlinter]
-root_package = "hubsaude_client"
+root_package = "hubsaude_cliente"
 # Necessário porque o módulo proibido (httpx) é externo ao root_package;
 # sem isso, import-linter recusa validar contratos "forbidden" contra
-# pacotes de fora de "hubsaude_client".
+# pacotes de fora de "hubsaude_cliente".
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "Módulos de assinatura não dependem de HTTP"
 type = "forbidden"
 source_modules = [
-    "hubsaude_client.algorithms",
-    "hubsaude_client.pem_loader",
-    "hubsaude_client.private_key_signing_strategy",
-    "hubsaude_client.key_certificate_consistency",
-    "hubsaude_client.strategy_factory",
-    "hubsaude_client.ssl_context_factory",
-    "hubsaude_client.pkcs11_signing_strategy",
-    "hubsaude_client.tls_settings",
-    "hubsaude_client.settings",
+    "hubsaude_cliente.algorithms",
+    "hubsaude_cliente.pem_loader",
+    "hubsaude_cliente.private_key_signing_strategy",
+    "hubsaude_cliente.key_certificate_consistency",
+    "hubsaude_cliente.strategy_factory",
+    "hubsaude_cliente.ssl_context_factory",
+    "hubsaude_cliente.pkcs11_signing_strategy",
+    "hubsaude_cliente.tls_settings",
+    "hubsaude_cliente.settings",
 ]
 forbidden_modules = ["httpx"]

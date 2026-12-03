@@ -9,13 +9,32 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Released]
 
-## [0.1.1] - 2026-12-03
+## [0.2.0] - 2026-12-03
 
-Primeira versão publicada no PyPI (`pip install hubsaude-client`). Sem
-mudanças na API pública em relação à `0.1.0`.
+Primeira versão publicada no PyPI (`pip install hubsaude-cliente`). A
+versão `0.1.1`, preparada antes da renomeação, nunca foi publicada.
+
+### Alterado (incompatível)
+
+- O pacote foi renomeado para seguir o padrão em português dos demais
+  SDKs (`hubsaude-cliente-java`). A distribuição passou de
+  `hubsaude-client` para `hubsaude-cliente`, o import de
+  `hubsaude_client` para `hubsaude_cliente` e o logger de
+  `hubsaude_client.SmartTokenClient` para
+  `hubsaude_cliente.SmartTokenClient`. Para migrar da `0.1.0`, troque
+  `hubsaude_client` por `hubsaude_cliente` nos imports e nos filtros de
+  log. Classes, métodos e parâmetros não mudaram.
+- Falhas de transporte não retriáveis em `obtain_token` chegam como
+  `SmartTokenError`, com a exceção do `httpx` em `__cause__`. Antes, a
+  exceção do `httpx` era relançada sem tratamento. Quando o certificado
+  do servidor não é confiável, a mensagem indica `server_trust_anchor`
+  ou o trust store do sistema. Quem capturava `httpx.RequestError` deve
+  capturar `SmartTokenError`.
 
 ### Adicionado
 
+- `from_pkcs12` e `load_pkcs12_key_and_certificate` aceitam o caminho do
+  arquivo também como `str`.
 - `CHANGELOG.md` (este arquivo) e badge de versão no topo do README.
 - Publicação no PyPI pelo workflow de release, via Trusted Publishing
   (OIDC), antes da criação da GitHub Release.
@@ -30,13 +49,21 @@ mudanças na API pública em relação à `0.1.0`.
   `.gitignore`.
 - Links relativos do README trocados por URLs absolutas, para
   funcionarem também na página do projeto no PyPI.
-
 - O workflow de release passa a validar contra a tag, além da versão do
   `pyproject.toml`, também a seção correspondente do `CHANGELOG.md` e o
   badge do README — a release falha se qualquer um dos três divergir.
 
 ### Corrigido
 
+- Senha passada como `str` ou `bytes` gera `SmartTokenError` com
+  orientação de uso de `bytearray`, já na chamada do builder ou da
+  factory. Antes, a falha era um `TypeError` interno sem relação
+  aparente com a senha.
+- README com o exemplo de uso básico usando mTLS
+  (`.certificate_pem()`), o comando `openssl pkcs12` com `-nodes` no
+  lugar de `-nocrypt`, que não existe, a tabela de erros alinhada ao
+  comportamento atual e um exemplo de mTLS com chave em memória via
+  `TlsSettings`.
 - O pacote passa a distribuir o marcador `py.typed` (PEP 561): sem ele,
   mypy/pyright de quem instala a lib ignoravam as anotações de tipo.
 - O logger da lib ganha um `logging.NullHandler`: aplicações que não

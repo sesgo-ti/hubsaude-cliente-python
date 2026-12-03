@@ -56,23 +56,23 @@ import httpx
 from cryptography import x509
 from cryptography.hazmat.primitives.asymmetric.types import PrivateKeyTypes
 
-from hubsaude_client import key_certificate_consistency
-from hubsaude_client._log import get_logger
-from hubsaude_client.discovery import SmartConfigurationDiscovery
-from hubsaude_client.error_classifier import ErrorClassifier
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.fault_tolerance import FaultToleranceConfig
-from hubsaude_client.ports import SigningStrategy, TlsContextProvider
-from hubsaude_client.response_guard import TokenResponseGuard
-from hubsaude_client.retry import compute_retry_delay_seconds
-from hubsaude_client.token_cache import TokenCacheStrategy
-from hubsaude_client.trace import TraceContext
+from hubsaude_cliente import key_certificate_consistency
+from hubsaude_cliente._log import get_logger
+from hubsaude_cliente.discovery import SmartConfigurationDiscovery
+from hubsaude_cliente.error_classifier import ErrorClassifier
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.fault_tolerance import FaultToleranceConfig
+from hubsaude_cliente.ports import SigningStrategy, TlsContextProvider
+from hubsaude_cliente.response_guard import TokenResponseGuard
+from hubsaude_cliente.retry import compute_retry_delay_seconds
+from hubsaude_cliente.token_cache import TokenCacheStrategy
+from hubsaude_cliente.trace import TraceContext
 
 if TYPE_CHECKING:
     # Só resolvido por mypy/type checkers -- evita import em runtime de
     # builder.py (que já importa este módulo em runtime dentro de
     # build()), o que criaria um ciclo de import real.
-    from hubsaude_client.builder import HubContext
+    from hubsaude_cliente.builder import HubContext
 
 #: Grant type OAuth2 usado por toda requisição ao token endpoint (RFC 6749).
 _GRANT_TYPE: Final[str] = "client_credentials"
@@ -90,7 +90,7 @@ _SCOPE_LOCK_STRIPES: Final[int] = 32
 
 #: Logger compartilhado com o restante da lib (ver _log.py): este é o
 #: próprio módulo que da nome ao logger compartilhado
-#: (hubsaude_client.SmartTokenClient) -- nunca logging.getLogger(__name__).
+#: (hubsaude_cliente.SmartTokenClient) -- nunca logging.getLogger(__name__).
 _LOG = get_logger()
 
 
@@ -128,7 +128,7 @@ class SmartTokenClient:
     authorization server do HubSaude.
 
     Pensado como **singleton por processo**: construa uma única instância
-    (via :class:`hubsaude_client.builder.SmartTokenClientBuilder`) e
+    (via :class:`hubsaude_cliente.builder.SmartTokenClientBuilder`) e
     reutilize-a pelo ciclo de vida da aplicação integradora. Thread-safe
     (ver nota de concorrência no docstring do módulo); chame :meth:`close`
     exatamente uma vez ao encerrar a aplicação (idempotente -- chamadas
@@ -173,7 +173,7 @@ class SmartTokenClient:
         """Constrói o cliente pronto para uso.
 
         Não chamado diretamente pelo consumidor externo -- ver
-        :class:`hubsaude_client.builder.SmartTokenClientBuilder`, que já
+        :class:`hubsaude_cliente.builder.SmartTokenClientBuilder`, que já
         validou (fail-fast) toda a configuração recebida aqui: exatamente
         um entre ``token_endpoint``/``fhir_base`` está preenchido,
         ``jwt_algorithm`` já foi normalizado/validado, timeouts são
@@ -508,12 +508,13 @@ class SmartTokenClient:
                     body_text = body_bytes.decode("utf-8", errors="replace")
                     raise self._error_classifier.http_failure(response, trace, body_text)
             except httpx.RequestError as exc:
-                # Relança diretamente se não-retriável (ou levanta
-                # SmartTokenError quando a rejeição do certificado de
-                # cliente é CONFIRMADA); devolve a exceção quando
-                # retriável -- inclusive no sinal AMBÍGUO de rejeição do
-                # certificado (ver ErrorClassifier.retriable_or_reraise) --
-                # para a lógica de retry abaixo.
+                # Levanta SmartTokenError se não-retriável (com orientação
+                # própria para rejeição CONFIRMADA do certificado de cliente
+                # e para certificado do servidor não confiável); devolve a
+                # exceção quando retriável -- inclusive no sinal AMBÍGUO de
+                # rejeição do certificado (ver
+                # ErrorClassifier.retriable_or_reraise) -- para a lógica de
+                # retry abaixo.
                 last_exc = self._error_classifier.retriable_or_reraise(exc, trace)
                 if attempt < max_retries:
                     _LOG.warning(

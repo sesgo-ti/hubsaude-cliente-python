@@ -541,14 +541,14 @@ O SDK DEVE expor, com nomes idiomáticos da linguagem: `obtainToken(scope)`,
 `with SmartTokenClient(...) as c:`). A construção validada é
 `builder.SmartTokenClientBuilder` (métodos encadeáveis +
 `build()` fail-fast). Os nomes seguem `snake_case`, idiomático em
-Python — o módulo público (`hubsaude_client/__init__.py`) reexporta
+Python — o módulo público (`hubsaude_cliente/__init__.py`) reexporta
 `SmartTokenError`, `SigningStrategy`, `TraceContext` e as
 configurações agregadas `SigningSettings`/`ResolvedSigning` e
 `TlsSettings` (ver [§9](#9-diretrizes-de-implementação) e a tabela em
 "Política da API pública" no `README.md`). `SmartTokenClient`/
 `SmartTokenClientBuilder` não são reexportados na raiz do pacote: os
 consumidores os importam diretamente de
-`hubsaude_client.client`/`hubsaude_client.builder`.
+`hubsaude_cliente.client`/`hubsaude_cliente.builder`.
 
 #### RF-18 — Validações de configuração — ✅ Implementado
 
@@ -746,7 +746,7 @@ design.
 Licença permissiva; SemVer; publicação disparada por tag; artefato
 acompanhado de SBOM quando o ecossistema suportar.
 
-*Status atual:* o pacote está versionado como `0.1.1`
+*Status atual:* o pacote está versionado como `0.2.0`
 (`pyproject.toml`), licenciado sob a Apache License 2.0 (`LICENSE`,
 declarada como expressão SPDX) e publicado no PyPI. A release é
 disparada por tag (`release.yml`), publica no PyPI via Trusted
@@ -841,7 +841,7 @@ de uma fonte TLS fora desses três pode fornecer a própria
 | RNF-05 | `client.SmartTokenClient` (cache-aside + lock striping O(1)) | ✅ (estrutural) |
 | RNF-06 | `tox.ini` (`pytest --cov-fail-under=85`) | ✅ |
 | RNF-07 | `docs/troubleshooting.md`, `docs/integracao-enterprise.md`, docstrings, `README.md` | ✅ |
-| RNF-08 | `pyproject.toml` (`version = "0.1.1"`), `LICENSE`, `.github/workflows/release.yml` | ⚠️ (versionado, licenciado e com release automatizada no PyPI e SBOM; faltam `__version__` e `NOTICE` — ver o texto do requisito RNF-08 acima) |
+| RNF-08 | `pyproject.toml` (`version = "0.2.0"`), `LICENSE`, `.github/workflows/release.yml` | ⚠️ (versionado, licenciado e com release automatizada no PyPI e SBOM; faltam `__version__` e `NOTICE` — ver o texto do requisito RNF-08 acima) |
 
 > **Nota sobre RF-10 a RF-15:** `pem_loader.py`,
 > `ssl_context_factory.py`, `strategy_factory.py` e

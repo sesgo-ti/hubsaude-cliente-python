@@ -43,9 +43,9 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.x509.oid import NameOID
 
-from hubsaude_client import ssl_context_factory
-from hubsaude_client.builder import SmartTokenClientBuilder
-from hubsaude_client.exceptions import SmartTokenError
+from hubsaude_cliente import ssl_context_factory
+from hubsaude_cliente.builder import SmartTokenClientBuilder
+from hubsaude_cliente.exceptions import SmartTokenError
 
 from .hubsaude_simulator_helper import (
     SimulatorProcess,

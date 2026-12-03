@@ -14,7 +14,7 @@ from typing import Union
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec, utils
 
-from hubsaude_client.exceptions import SmartTokenError
+from hubsaude_cliente.exceptions import SmartTokenError
 
 VALID_JWT_ALGORITHMS: tuple[str, ...] = (
     "RS256",

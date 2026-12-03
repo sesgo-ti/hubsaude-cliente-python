@@ -58,7 +58,7 @@ licença do projeto, conforme o texto integral do DCO. Commits sem
    três ambientes usados no CI (`envlist` padrão do `tox.ini`). Sem
    `tox`, equivalente manual:
    ```bash
-   pytest --cov=hubsaude_client --cov-report=term-missing --cov-fail-under=85
+   pytest --cov=hubsaude_cliente --cov-report=term-missing --cov-fail-under=85
    ```
    O projeto não participa de um workspace/monorepo compartilhado — o
    build deve ser executado a partir da raiz deste repositório, dentro
@@ -90,7 +90,7 @@ brew install softhsm
 # instala o binding Python opcional (extra "hsm" do pyproject.toml)
 pip install -e ".[dev,hsm]"
 
-pytest --cov=hubsaude_client --cov-report=term-missing
+pytest --cov=hubsaude_cliente --cov-report=term-missing
 ```
 
 Com o SoftHSM2 presente, os 7 testes deixam de aparecer como `SKIPPED` e
@@ -213,7 +213,7 @@ de implementação.
   cliente (sem dependência do monorepo HubSaúde).
 - **Layout achatado do pacote de assinatura/TLS**: `algorithms.py`,
   `pem_loader.py`, `strategy_factory.py`, `ssl_context_factory.py` etc.
-  ficam soltos direto em `hubsaude_client/`, sem subpacote `signing/`
+  ficam soltos direto em `hubsaude_cliente/`, sem subpacote `signing/`
   dedicado — decisão definitiva, não provisória. Consequência prática:
   o contrato "Módulos de assinatura não dependem de HTTP" em
   `[tool.importlinter]` (`pyproject.toml`) lista os módulos um a um em

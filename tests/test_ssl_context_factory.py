@@ -4,8 +4,8 @@ import ssl
 
 import pytest
 
-from hubsaude_client import pem_loader, ssl_context_factory
-from hubsaude_client.exceptions import SmartTokenError
+from hubsaude_cliente import pem_loader, ssl_context_factory
+from hubsaude_cliente.exceptions import SmartTokenError
 
 
 def test_build_ssl_context_default_uses_system_trust_store() -> None:

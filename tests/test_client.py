@@ -27,18 +27,18 @@ from urllib.parse import parse_qsl
 import httpx
 import pytest
 
-from hubsaude_client.builder import HubContext
-from hubsaude_client.client import (
+from hubsaude_cliente.builder import HubContext
+from hubsaude_cliente.client import (
     _SCOPE_LOCK_STRIPES,
     SmartTokenClient,
     TokenResult,
     _normalize_scope,
     _ReadersWriterLock,
 )
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.fault_tolerance import FaultToleranceConfig
-from hubsaude_client.token_cache import TokenCacheStrategy
-from hubsaude_client.trace import TraceContext
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.fault_tolerance import FaultToleranceConfig
+from hubsaude_cliente.token_cache import TokenCacheStrategy
+from hubsaude_cliente.trace import TraceContext
 
 from .fakes import FakeSigningStrategy, FakeTlsContextProvider
 
@@ -274,7 +274,7 @@ def test_get_key_id_returns_none_when_not_configured(install_mock_transport) -> 
 
 
 def test_verify_key_pair_consistency_static_wrapper_accepts_matching_pair(fake_pem_pair) -> None:
-    from hubsaude_client import pem_loader
+    from hubsaude_cliente import pem_loader
 
     key = pem_loader.load_private_key(fake_pem_pair["key"])
     cert = pem_loader.load_certificate(fake_pem_pair["cert"])
@@ -282,7 +282,7 @@ def test_verify_key_pair_consistency_static_wrapper_accepts_matching_pair(fake_p
 
 
 def test_verify_key_pair_consistency_static_wrapper_rejects_mismatched_pair(fake_mismatched_pem_pair) -> None:
-    from hubsaude_client import pem_loader
+    from hubsaude_cliente import pem_loader
 
     key = pem_loader.load_private_key(fake_mismatched_pem_pair["matching_key"])
     mismatched_cert = pem_loader.load_certificate(fake_mismatched_pem_pair["mismatched_cert"])
@@ -680,7 +680,7 @@ def test_retries_and_recovers_from_transient_transport_failures(install_mock_tra
 
     install_mock_transport(handler)
     sleep_calls: list[float] = []
-    monkeypatch.setattr("hubsaude_client.client.time.sleep", sleep_calls.append)
+    monkeypatch.setattr("hubsaude_cliente.client.time.sleep", sleep_calls.append)
 
     client = SmartTokenClient(**_base_kwargs())
 
@@ -699,7 +699,7 @@ def test_exhausts_retries_and_raises_smart_token_error(install_mock_transport, m
         raise httpx.ConnectTimeout("timed out")
 
     install_mock_transport(handler)
-    monkeypatch.setattr("hubsaude_client.client.time.sleep", lambda _seconds: None)
+    monkeypatch.setattr("hubsaude_cliente.client.time.sleep", lambda _seconds: None)
 
     fault_tolerance = FaultToleranceConfig(
         connect_timeout=timedelta(seconds=5),
@@ -733,11 +733,11 @@ def test_retry_warning_logs_the_trace_id_of_the_failed_attempt(
         return httpx.Response(status_code=200, json={"access_token": "tok-ok", "expires_in": 3600})
 
     install_mock_transport(handler)
-    monkeypatch.setattr("hubsaude_client.client.time.sleep", lambda _seconds: None)
+    monkeypatch.setattr("hubsaude_cliente.client.time.sleep", lambda _seconds: None)
 
     client = SmartTokenClient(**_base_kwargs())
 
-    with caplog.at_level(logging.WARNING, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.WARNING, logger="hubsaude_cliente.SmartTokenClient"):
         assert client.obtain_token() == "tok-ok"
 
     warning_records = [r for r in caplog.records if r.levelno == logging.WARNING]
@@ -790,18 +790,46 @@ def test_rate_limit_response_is_not_retried(install_mock_transport) -> None:
     assert attempts == 1
 
 
-def test_non_transient_transport_failure_propagates_unwrapped(install_mock_transport) -> None:
+def test_non_transient_transport_failure_raises_smart_token_error(install_mock_transport) -> None:
+    attempts = 0
+
     def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
         raise httpx.RemoteProtocolError("resposta inesperada do servidor")
 
     install_mock_transport(handler)
     client = SmartTokenClient(**_base_kwargs())
 
-    # Não é timeout/connect/read/write nem EOF prematuro -> ErrorClassifier
-    # não considera transitório e relança a exceção original, sem retry
-    # nem wrapping em SmartTokenError.
-    with pytest.raises(httpx.RemoteProtocolError):
+    # Não é timeout/connect/read/write nem EOF prematuro -> sem retry, mas
+    # a falha chega a quem chama como SmartTokenError (RF-19), com a
+    # exceção do httpx preservada como causa.
+    with pytest.raises(SmartTokenError) as excinfo:
         client.obtain_token()
+
+    assert attempts == 1
+    assert isinstance(excinfo.value.__cause__, httpx.RemoteProtocolError)
+
+
+def test_untrusted_server_certificate_raises_smart_token_error_with_guidance(install_mock_transport) -> None:
+    attempts = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        try:
+            raise ssl.SSLCertVerificationError("certificate verify failed: self-signed certificate")
+        except ssl.SSLCertVerificationError as ssl_exc:
+            raise httpx.ConnectError("[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed") from ssl_exc
+
+    install_mock_transport(handler)
+    client = SmartTokenClient(**_base_kwargs())
+
+    with pytest.raises(SmartTokenError) as excinfo:
+        client.obtain_token()
+
+    assert attempts == 1  # sem retry: CA não confiável não se resolve tentando de novo
+    assert "server_trust_anchor" in str(excinfo.value)
 
 
 def test_likely_client_certificate_rejection_raises_smart_token_error(install_mock_transport) -> None:
@@ -877,7 +905,7 @@ def test_close_logs_warning_when_signing_strategy_close_fails(
     monkeypatch.setattr(signing_strategy, "close", _raise_on_close, raising=False)
     client = SmartTokenClient(**_base_kwargs(signing_strategy=signing_strategy))
 
-    with caplog.at_level(logging.WARNING, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.WARNING, logger="hubsaude_cliente.SmartTokenClient"):
         client.close()  # não deve levantar exceção
 
     assert any(

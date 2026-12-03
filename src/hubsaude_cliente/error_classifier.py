@@ -76,9 +76,9 @@ from typing import Final
 
 import httpx
 
-from hubsaude_client._log import get_logger
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.trace import TraceContext
+from hubsaude_cliente._log import get_logger
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.trace import TraceContext
 
 #: Código HTTP: Rate Limit Exceeded.
 HTTP_TOO_MANY_REQUESTS: Final[int] = 429
@@ -209,7 +209,10 @@ class ErrorClassifier:
         falha transitória de rede (timeout de conexão ou de requisição,
         recusa ou queda de conexão TCP) ou sinal AMBÍGUO de rejeição do
         certificado de cliente (``CertRejectionConfidence.PROBABLE``) para
-        que o chamador realize retry; caso contrário, relança.
+        que o chamador realize retry; caso contrário, levanta
+        ``SmartTokenError`` com a exceção original como causa -- quem
+        integra trata um único tipo de erro (RF-19) e não precisa
+        importar ``httpx``.
 
         Só o sinal CONFIRMADO (``CertRejectionConfidence.CONFIRMED`` --
         alerta TLS explícito e inequívoco) interrompe o retry
@@ -231,9 +234,10 @@ class ErrorClassifier:
             A própria exceção, quando retriável.
 
         Raises:
-            httpx.RequestError: quando a exceção não é retriável.
-            SmartTokenError: quando a falha é confirmada como rejeição do
-                certificado de cliente no mTLS.
+            SmartTokenError: quando a exceção não é retriável -- com
+                orientação específica quando a falha é confirmada como
+                rejeição do certificado de cliente no mTLS, ou quando é
+                este cliente que não confia no certificado do servidor.
         """
         confidence = is_likely_client_certificate_rejection(exc)
         if confidence is CertRejectionConfidence.CONFIRMED:
@@ -260,7 +264,20 @@ class ErrorClassifier:
             )
         if confidence is CertRejectionConfidence.PROBABLE or is_transient_network_failure(exc):
             return exc
-        raise exc
+        if any(isinstance(cause, ssl.SSLCertVerificationError) for cause in _cause_chain(exc)):
+            raise SmartTokenError(
+                f"Falha ao obter token para clientId={self._client_id} (traceId={trace.trace_id}): "
+                f"o certificado do servidor em {self._token_endpoint} não é confiável para este "
+                f"cliente ({exc}). Em homologação ou com o simulador local, configure "
+                ".server_trust_anchor(...) com a CA do servidor; em produção, verifique o trust "
+                "store do sistema.",
+                exc,
+            )
+        raise SmartTokenError(
+            f"Falha de transporte não retriável ao obter token para clientId={self._client_id}"
+            f" (traceId={trace.trace_id}): {exc}",
+            exc,
+        )
 
     def exhaustion_hint(self, last_exc: BaseException) -> str:
         """Complemento textual para a mensagem final de erro quando o

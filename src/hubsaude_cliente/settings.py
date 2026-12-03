@@ -19,9 +19,9 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.types import PrivateKeyTypes
 
-from hubsaude_client import pem_loader, strategy_factory
-from hubsaude_client.defaults import DEFAULT_JWT_ALGORITHM
-from hubsaude_client.ports import SigningStrategy
+from hubsaude_cliente import pem_loader, strategy_factory
+from hubsaude_cliente.defaults import DEFAULT_JWT_ALGORITHM
+from hubsaude_cliente.ports import SigningStrategy
 
 
 @dataclass(frozen=True)

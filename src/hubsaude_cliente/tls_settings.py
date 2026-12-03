@@ -16,7 +16,7 @@ from pathlib import Path
 from cryptography import x509
 from cryptography.hazmat.primitives.asymmetric.types import PrivateKeyTypes
 
-from hubsaude_client.defaults import DEFAULT_TLS_PROTOCOL
+from hubsaude_cliente.defaults import DEFAULT_TLS_PROTOCOL
 
 
 @dataclass
@@ -46,7 +46,7 @@ class TlsSettings:
         if self.custom_ssl_context is not None:
             return self.custom_ssl_context
 
-        from hubsaude_client import ssl_context_factory
+        from hubsaude_cliente import ssl_context_factory
 
         return ssl_context_factory.build_ssl_context(
             server_trust_anchor_path=self.server_trust_anchor_path,

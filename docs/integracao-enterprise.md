@@ -1,6 +1,6 @@
 # Integração enterprise
 
-Este guia complementa o contrato de `hubsaude_client` com decisões de
+Este guia complementa o contrato de `hubsaude_cliente` com decisões de
 integração que pertencem à aplicação consumidora. O SDK não depende de
 nenhum framework web, biblioteca de resiliência, cliente de métricas ou
 OpenTelemetry — as recomendações abaixo são para quem for compor essas
@@ -27,11 +27,11 @@ durante o encerramento:
   propósito de reutilizar o cliente.
 
 ```python
-from hubsaude_client.builder import SmartTokenClientBuilder
+from hubsaude_cliente.builder import SmartTokenClientBuilder
 
 _client = None
 
-def get_hubsaude_client():
+def get_hubsaude_cliente():
     global _client
     if _client is None:
         _client = (
@@ -45,7 +45,7 @@ def get_hubsaude_client():
     return _client
 
 # No shutdown da aplicação (ex.: evento "shutdown" do framework web):
-def close_hubsaude_client():
+def close_hubsaude_cliente():
     if _client is not None:
         _client.close()
 ```
@@ -95,7 +95,7 @@ Ao configurar a política de resiliência externa:
 ## Métricas
 
 Instrumente a fachada da aplicação (o ponto onde `obtain_token`/
-`obtain_token_response` é chamado), não o SDK — `hubsaude_client` não
+`obtain_token_response` é chamado), não o SDK — `hubsaude_cliente` não
 expõe hooks de métricas. Para Prometheus (ex.: via `prometheus-client`),
 siga a convenção de métricas:
 
@@ -120,7 +120,7 @@ Os labels de identidade de serviço e ambiente devem ser `service` e
 
 Cada requisição HTTP feita pelo SDK (token endpoint e descoberta via
 `.well-known/smart-configuration`) envia o header `traceparent` W3C
-(`hubsaude_client.TraceContext`, gerado por requisição — inclusive a
+(`hubsaude_cliente.TraceContext`, gerado por requisição — inclusive a
 cada retry). O trace-id efetivo não aparece automaticamente nos logs da
 aplicação (o SDK não configura logging estruturado da requisição por
 padrão); para correlacionar com o suporte do HubSaúde, capture o

@@ -18,7 +18,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from cryptography.hazmat.primitives.asymmetric.types import PrivateKeyTypes
 
-from hubsaude_client.exceptions import SmartTokenError
+from hubsaude_cliente.exceptions import SmartTokenError
 
 MIN_RSA_KEY_BITS = 2048
 MIN_EC_FIELD_BITS = 256
@@ -142,6 +142,29 @@ def clear_password(password: bytearray | None) -> None:
     """
     if password is not None:
         password[:] = bytes(len(password))
+
+
+def require_mutable_password(password: object, *, optional: bool = True) -> None:
+    """Garante que a senha recebida é ``bytearray`` (ou ``None``, quando
+    ``optional``), antes de qualquer uso.
+
+    A senha precisa ser mutável para que :func:`clear_password` consiga
+    zerá-la após o uso (RNF-03). Sem esta checagem, uma ``str`` ou
+    ``bytes`` -- o que quem integra passa naturalmente -- só falharia lá
+    no fim, com um ``TypeError`` interno sem relação aparente com a
+    senha. A mensagem nunca inclui o valor recebido.
+
+    Raises:
+        SmartTokenError: se a senha não for ``bytearray``.
+    """
+    if password is None and optional:
+        return
+    if not isinstance(password, bytearray):
+        raise SmartTokenError(
+            f"A senha deve ser bytearray, mas foi recebido {type(password).__name__}. "
+            'Use, por exemplo, bytearray(b"...") ou bytearray(senha, "utf-8"). '
+            "str e bytes não são aceitos porque não podem ser zerados em memória após o uso."
+        )
 
 
 def load_certificate(path: Path) -> x509.Certificate:

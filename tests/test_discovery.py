@@ -6,9 +6,9 @@ import logging
 import httpx
 import pytest
 
-from hubsaude_client.discovery import SmartConfigurationDiscovery
-from hubsaude_client.exceptions import SmartTokenError
-from hubsaude_client.trace import TraceContext
+from hubsaude_cliente.discovery import SmartConfigurationDiscovery
+from hubsaude_cliente.exceptions import SmartTokenError
+from hubsaude_cliente.trace import TraceContext
 
 FHIR_BASE = "https://fhir.example/r4"
 WELL_KNOWN_URL = "https://fhir.example/r4/.well-known/smart-configuration"
@@ -222,7 +222,7 @@ def test_logs_error_on_non_200_status(caplog: pytest.LogCaptureFixture) -> None:
 
     discovery = SmartConfigurationDiscovery(_client_with_handler(handler))
 
-    with caplog.at_level(logging.ERROR, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.ERROR, logger="hubsaude_cliente.SmartTokenClient"):
         with pytest.raises(SmartTokenError):
             discovery.discover_token_endpoint(FHIR_BASE)
 
@@ -253,7 +253,7 @@ def test_logs_error_on_network_failure(caplog: pytest.LogCaptureFixture) -> None
 
     discovery = SmartConfigurationDiscovery(_client_with_handler(handler))
 
-    with caplog.at_level(logging.ERROR, logger="hubsaude_client.SmartTokenClient"):
+    with caplog.at_level(logging.ERROR, logger="hubsaude_cliente.SmartTokenClient"):
         with pytest.raises(SmartTokenError):
             discovery.discover_token_endpoint(FHIR_BASE)
 

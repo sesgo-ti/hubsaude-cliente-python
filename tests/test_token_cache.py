@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from hubsaude_client.token_cache import CachedToken, CachedTokenResponse, TokenCacheStrategy
+from hubsaude_cliente.token_cache import CachedToken, CachedTokenResponse, TokenCacheStrategy
 
 _SCOPE = "system/Patient.rs"
 _MARGIN_SECONDS = 30
