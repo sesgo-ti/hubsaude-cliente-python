@@ -790,18 +790,46 @@ def test_rate_limit_response_is_not_retried(install_mock_transport) -> None:
     assert attempts == 1
 
 
-def test_non_transient_transport_failure_propagates_unwrapped(install_mock_transport) -> None:
+def test_non_transient_transport_failure_raises_smart_token_error(install_mock_transport) -> None:
+    attempts = 0
+
     def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
         raise httpx.RemoteProtocolError("resposta inesperada do servidor")
 
     install_mock_transport(handler)
     client = SmartTokenClient(**_base_kwargs())
 
-    # Não é timeout/connect/read/write nem EOF prematuro -> ErrorClassifier
-    # não considera transitório e relança a exceção original, sem retry
-    # nem wrapping em SmartTokenError.
-    with pytest.raises(httpx.RemoteProtocolError):
+    # Não é timeout/connect/read/write nem EOF prematuro -> sem retry, mas
+    # a falha chega a quem chama como SmartTokenError (RF-19), com a
+    # exceção do httpx preservada como causa.
+    with pytest.raises(SmartTokenError) as excinfo:
         client.obtain_token()
+
+    assert attempts == 1
+    assert isinstance(excinfo.value.__cause__, httpx.RemoteProtocolError)
+
+
+def test_untrusted_server_certificate_raises_smart_token_error_with_guidance(install_mock_transport) -> None:
+    attempts = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        try:
+            raise ssl.SSLCertVerificationError("certificate verify failed: self-signed certificate")
+        except ssl.SSLCertVerificationError as ssl_exc:
+            raise httpx.ConnectError("[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed") from ssl_exc
+
+    install_mock_transport(handler)
+    client = SmartTokenClient(**_base_kwargs())
+
+    with pytest.raises(SmartTokenError) as excinfo:
+        client.obtain_token()
+
+    assert attempts == 1  # sem retry: CA não confiável não se resolve tentando de novo
+    assert "server_trust_anchor" in str(excinfo.value)
 
 
 def test_likely_client_certificate_rejection_raises_smart_token_error(install_mock_transport) -> None:

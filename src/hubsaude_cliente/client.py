@@ -508,12 +508,13 @@ class SmartTokenClient:
                     body_text = body_bytes.decode("utf-8", errors="replace")
                     raise self._error_classifier.http_failure(response, trace, body_text)
             except httpx.RequestError as exc:
-                # Relança diretamente se não-retriável (ou levanta
-                # SmartTokenError quando a rejeição do certificado de
-                # cliente é CONFIRMADA); devolve a exceção quando
-                # retriável -- inclusive no sinal AMBÍGUO de rejeição do
-                # certificado (ver ErrorClassifier.retriable_or_reraise) --
-                # para a lógica de retry abaixo.
+                # Levanta SmartTokenError se não-retriável (com orientação
+                # própria para rejeição CONFIRMADA do certificado de cliente
+                # e para certificado do servidor não confiável); devolve a
+                # exceção quando retriável -- inclusive no sinal AMBÍGUO de
+                # rejeição do certificado (ver
+                # ErrorClassifier.retriable_or_reraise) -- para a lógica de
+                # retry abaixo.
                 last_exc = self._error_classifier.retriable_or_reraise(exc, trace)
                 if attempt < max_retries:
                     _LOG.warning(

@@ -228,11 +228,36 @@ def test_returns_the_exception_when_transient(classifier: ErrorClassifier, trace
     assert classifier.retriable_or_reraise(timeout, trace) is timeout
 
 
-def test_reraises_when_not_transient(classifier: ErrorClassifier, trace: TraceContext) -> None:
+def test_converts_non_transient_failure_into_smart_token_error(
+    classifier: ErrorClassifier, trace: TraceContext
+) -> None:
+    """Falha de transporte não retriável vira SmartTokenError (RF-19): quem
+    integra trata um único tipo de erro e não precisa importar httpx."""
     not_transient = httpx.RequestError("disco cheio")
-    with pytest.raises(httpx.RequestError) as excinfo:
+    with pytest.raises(SmartTokenError) as excinfo:
         classifier.retriable_or_reraise(not_transient, trace)
-    assert excinfo.value is not_transient
+    assert excinfo.value.__cause__ is not_transient
+    message = str(excinfo.value)
+    assert trace.trace_id in message
+    assert "disco cheio" in message
+    assert "server_trust_anchor" not in message
+
+
+def test_server_certificate_verification_failure_gets_trust_guidance(
+    classifier: ErrorClassifier, trace: TraceContext
+) -> None:
+    """O cliente rejeitou o certificado do SERVIDOR: a mensagem aponta o
+    trust store / server_trust_anchor, não o certificado de cliente."""
+    verify_failure = ssl.SSLCertVerificationError("certificate verify failed: self-signed certificate")
+    wrapped = httpx.ConnectError("[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed")
+    wrapped.__cause__ = verify_failure
+    with pytest.raises(SmartTokenError) as excinfo:
+        classifier.retriable_or_reraise(wrapped, trace)
+    assert excinfo.value.__cause__ is wrapped
+    message = str(excinfo.value)
+    assert "certificado do servidor" in message
+    assert "server_trust_anchor" in message
+    assert trace.trace_id in message
 
 
 def test_converts_mtls_rejection_into_smart_token_error_with_guidance(
