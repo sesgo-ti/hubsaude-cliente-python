@@ -92,11 +92,14 @@ def from_pem_string(
     return PrivateKeySigningStrategy(key, jwt_algorithm)
 
 
-def from_pkcs12(data: bytes | Path, password: bytearray, jwt_algorithm: str = DEFAULT_JWT_ALGORITHM) -> SigningStrategy:
+def from_pkcs12(
+    data: bytes | Path | str, password: bytearray, jwt_algorithm: str = DEFAULT_JWT_ALGORITHM
+) -> SigningStrategy:
     """Cria estratégia a partir de bundle PKCS#12 (chave + certificado).
 
     Args:
-        data: conteúdo do arquivo PKCS#12, em bytes, ou o caminho do arquivo.
+        data: conteúdo do arquivo PKCS#12, em bytes, ou o caminho do arquivo
+            (``Path`` ou ``str``).
         password: senha do bundle. É consumida: o array é zerado ao final da
             chamada, em sucesso ou erro (RNF-03). O chamador não deve
             reutiliza-la.
@@ -110,7 +113,7 @@ def from_pkcs12(data: bytes | Path, password: bytearray, jwt_algorithm: str = DE
             ou o bundle não contiver chave privada.
     """
     pem_loader.require_mutable_password(password, optional=False)
-    raw = data.read_bytes() if isinstance(data, Path) else data
+    raw = Path(data).read_bytes() if isinstance(data, (Path, str)) else data
     try:
         # A lib cryptography exige `bytes` (imutável) neste parâmetro; a cópia
         # temporária criada aqui fica sem outra referência viva assim que a
@@ -193,7 +196,7 @@ def from_pkcs11(
 
 
 def load_pkcs12_key_and_certificate(
-    data: bytes | Path, password: bytearray
+    data: bytes | Path | str, password: bytearray
 ) -> tuple[PrivateKeyTypes, x509.Certificate]:
     """Carrega chave privada E certificado de um bundle PKCS#12.
 
@@ -203,7 +206,8 @@ def load_pkcs12_key_and_certificate(
     precisar do certificado), use ``from_pkcs12`` diretamente.
 
     Args:
-        data: conteúdo do arquivo PKCS#12, em bytes, ou o caminho do arquivo.
+        data: conteúdo do arquivo PKCS#12, em bytes, ou o caminho do arquivo
+            (``Path`` ou ``str``).
         password: senha do bundle. É consumida: o array é zerado ao final
             da chamada, em sucesso ou erro (RNF-03). O chamador não deve
             reutiliza-la.
@@ -217,7 +221,7 @@ def load_pkcs12_key_and_certificate(
             ou o bundle não contiver chave privada ou certificado.
     """
     pem_loader.require_mutable_password(password, optional=False)
-    raw = data.read_bytes() if isinstance(data, Path) else data
+    raw = Path(data).read_bytes() if isinstance(data, (Path, str)) else data
     try:
         private_key, certificate, _additional = pkcs12.load_key_and_certificates(raw, bytes(password))
     except ValueError as exc:

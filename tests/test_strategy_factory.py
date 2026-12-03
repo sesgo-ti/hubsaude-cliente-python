@@ -144,3 +144,17 @@ def test_from_pkcs12_rejects_str_password(fake_pkcs12_bundle) -> None:
 def test_load_pkcs12_rejects_str_password(fake_pkcs12_bundle) -> None:
     with pytest.raises(SmartTokenError, match="bytearray"):
         strategy_factory.load_pkcs12_key_and_certificate(fake_pkcs12_bundle["path"], "senha")  # type: ignore[arg-type]
+
+
+def test_from_pkcs12_accepts_path_as_str(fake_pkcs12_bundle) -> None:
+    strategy = strategy_factory.from_pkcs12(
+        str(fake_pkcs12_bundle["path"]), fake_pkcs12_bundle["password"], jwt_algorithm="RS256"
+    )
+    assert len(strategy.sign(b"data")) > 0
+
+
+def test_load_pkcs12_accepts_path_as_str(fake_pkcs12_bundle) -> None:
+    key, certificate = strategy_factory.load_pkcs12_key_and_certificate(
+        str(fake_pkcs12_bundle["path"]), fake_pkcs12_bundle["password"]
+    )
+    assert key is not None and certificate is not None
