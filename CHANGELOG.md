@@ -10,8 +10,19 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ### Adicionado
 
 - `CHANGELOG.md` (este arquivo) e badge de versão no topo do README.
+- Publicação no PyPI pelo workflow de release, via Trusted Publishing
+  (OIDC), antes da criação da GitHub Release.
+- Metadados do pacote para o PyPI: autoria, URLs do projeto,
+  classifiers, keywords e licença como expressão SPDX (PEP 639).
+- `tox -e build` valida os artefatos com `twine check --strict`.
 
 ### Alterado
+
+- O sdist passa a conter só uma lista explícita de arquivos (código,
+  testes, README, LICENSE e CHANGELOG), em vez de tudo o que não está no
+  `.gitignore`.
+- Links relativos do README trocados por URLs absolutas, para
+  funcionarem também na página do projeto no PyPI.
 
 - O workflow de release passa a validar contra a tag, além da versão do
   `pyproject.toml`, também a seção correspondente do `CHANGELOG.md` e o
@@ -19,6 +30,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Corrigido
 
+- O pacote passa a distribuir o marcador `py.typed` (PEP 561): sem ele,
+  mypy/pyright de quem instala a lib ignoravam as anotações de tipo.
+- O logger da lib ganha um `logging.NullHandler`: aplicações que não
+  configuram `logging` deixam de receber avisos da lib no stderr pelo
+  handler "last resort" do Python.
 - README: a descrição da detecção de rejeição de certificado de cliente
   em mTLS, que afirmava não haver validação contra handshake real e
   descrevia a rejeição como sempre não retriável — desatualizada desde
