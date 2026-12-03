@@ -92,26 +92,33 @@ client = (
     .client_id("meu-client-id")
     .token_endpoint("https://auth.hubsaude.exemplo/token")
     .private_key_pem("/caminho/para/chave-privada.pem")
-    .server_trust_anchor("/caminho/para/ca-do-servidor.pem")  # opcional; sem isso, usa o trust store padrão do sistema
+    .certificate_pem("/caminho/para/certificado.pem")
     .build()
 )
 
-resultado = client.obtain_token(scope="system/Patient.rs")
-print(resultado)
+access_token = client.obtain_token(scope="system/Patient.rs")
+# Envie access_token no header Authorization das chamadas FHIR.
+# Não registre o token em logs.
 
-client.close()  # ou use `with SmartTokenClientBuilder()...build() as client:`
+client.close()  # ou use `with SmartTokenClientBuilder()...build() as client`
 ```
 
-Quando a mesma chave/certificado é usada tanto para assinar o
-`client_assertion` quanto para apresentar o certificado de cliente no
-handshake mTLS, combine `.private_key_pem()` com `.certificate_pem()`
-(o builder confere a consistência do par, RF-15) — ou, se o material
-estiver num bundle PKCS#12 único, use só `.client_key_store(path,
-password)`, que resolve os dois lados de uma vez. `tls_context_provider()`
-continua disponível para quem precisa de uma implementação própria de
-`hubsaude_cliente.ports.TlsContextProvider` (ex.: rotação dinâmica de
-certificado vinda de um cofre) — é mutuamente exclusivo com
-`certificate_pem()`/`client_key_store()`/`server_trust_anchor()`.
+O endpoint de token do HubSaúde exige mTLS. Por isso o exemplo usa o
+mesmo par de chave e certificado para assinar o `client_assertion` e
+para o handshake TLS. O builder confere se a chave corresponde ao
+certificado (RF-15). Se o material estiver num bundle PKCS#12, use só
+`.client_key_store(path, bytearray(b"senha"))`, que resolve os dois
+lados de uma vez.
+
+Sem outra configuração, o certificado do servidor é validado pelo trust
+store do sistema. Em homologação ou com o simulador local, acrescente
+`.server_trust_anchor("/caminho/para/ca-do-servidor.pem")`.
+
+`tls_context_provider()` continua disponível para quem precisa de uma
+implementação própria de `hubsaude_cliente.ports.TlsContextProvider`,
+como na rotação dinâmica de certificado vinda de um cofre. Ele não pode
+ser combinado com `certificate_pem()`, `client_key_store()` ou
+`server_trust_anchor()`.
 
 `SmartTokenClientBuilder`/`SmartTokenClient` não são reexportados na
 raiz do pacote (`hubsaude_cliente`) — importe-os diretamente de
@@ -214,6 +221,36 @@ no builder aceita qualquer instância que satisfaça `SigningStrategy`,
 incluindo uma chave já carregada em memória (ex.: obtida de um cofre
 como OpenBao).
 
+Essa estratégia cobre só a assinatura do `client_assertion`. O mesmo
+vale para `from_pem_string`. Como `.certificate_pem()` exige
+`.private_key_pem()`, o mTLS com chave em memória é configurado com
+`.tls_context_provider(...)` e um `TlsSettings` montado com a chave e o
+certificado.
+
+```python
+from hubsaude_cliente import TlsSettings, strategy_factory
+from hubsaude_cliente.builder import SmartTokenClientBuilder
+
+
+class ProvedorTls:
+    def __init__(self, settings: TlsSettings) -> None:
+        self._settings = settings
+
+    def ssl_context(self):
+        return self._settings.resolve_ssl_context()
+
+
+# chave (PrivateKeyTypes) e certificado (x509.Certificate) vindos do cofre
+client = (
+    SmartTokenClientBuilder()
+    .client_id("meu-client-id")
+    .token_endpoint("https://auth.hubsaude.exemplo/token")
+    .signing_strategy(strategy_factory.from_private_key(chave))
+    .tls_context_provider(ProvedorTls(TlsSettings(client_certificate=certificado, client_private_key=chave)))
+    .build()
+)
+```
+
 ### PEM com senha
 
 Já implementado: `.private_key_pem(path, password=None)` no builder
@@ -268,8 +305,9 @@ Já implementado (`hubsaude_cliente.ssl_context_factory`). Por design
 `ssl_context() -> ssl.SSLContext` — em vez de um `ssl.SSLContext` já
 pronto direto; isso permite recriar o contexto sob demanda (ex.: em
 resposta à rotação de certificados) em vez de fixá-lo para o ciclo de
-vida inteiro do processo. Três caminhos equivalentes para configurá-lo,
-mutuamente exclusivos entre si:
+vida inteiro do processo. Há três métodos de conveniência para
+configurá-lo. O primeiro pode ser combinado com qualquer um dos outros
+dois, e os dois últimos não podem ser usados juntos.
 
 1. **`.server_trust_anchor(caminho_ou_certificado)`** — substitui o
    trust store padrão por um certificado específico (uso típico:
@@ -310,19 +348,19 @@ extrair a chave privada e o certificado do arquivo `.pfx`/`.p12` uma
 única vez, com OpenSSL:
 
 ```bash
-# 1. Extrai a chave privada, sem senha na saída (-nocrypt) — o PEM
-#    resultante deve ser protegido por permissões de arquivo restritas
-#    (ex.: chmod 600), já que não tem senha própria.
-openssl pkcs12 -in certificado.pfx -nocrypt -nocerts -out chave-privada.pem
+# 1. Extrai a chave privada sem senha na saída (-nodes). Proteja o PEM
+#    resultante com permissões de arquivo restritas, por exemplo chmod 600,
+#    já que ele não tem senha própria.
+openssl pkcs12 -in certificado.pfx -nodes -nocerts -out chave-privada.pem
 
 # 2. Extrai o certificado de cliente (sem a cadeia de CAs).
 openssl pkcs12 -in certificado.pfx -nokeys -clcerts -out certificado.pem
 ```
 
 Ambos os comandos pedem a senha do `.pfx`/`.p12` interativamente
-(`Enter Import Password:`). Se preferir manter a chave protegida por
-senha no PEM em vez de gerar `-nocrypt`, omita essa flag — nesse caso,
-informe a senha ao usar `.private_key_pem(path, password=...)` (ver
+(`Enter Import Password:`). Para manter a chave protegida por senha no
+PEM, omita `-nodes`. Nesse caso, informe a senha como `bytearray` ao
+usar `.private_key_pem(path, password=bytearray(b"senha"))` (ver
 [PEM com senha](#pem-com-senha)).
 
 ```python
@@ -385,7 +423,7 @@ client = (
 )
 
 resultado = client.obtain_token_response(scope="system/Patient.rs")
-print(resultado.access_token, resultado.expires_in)
+print("token obtido, expira em", resultado.expires_in, "segundos")
 client.close()
 ```
 
@@ -491,8 +529,9 @@ a causa e, quando aplicável, a causa original preservada em
 | `Falha ao abrir sessão PKCS#11 (PIN incorreto?)` | PIN incorreto para `strategy_factory.from_pkcs11`, ou o slot/token não está acessível | Confirme o PIN e o `token_label` com `pkcs11-tool --list-slots` (pacote `opensc`) |
 | `Chave não encontrada no token PKCS#11` | `key_label` não corresponde a nenhum objeto de chave no token | Liste os objetos: `pkcs11-tool --list-objects --login --pin SEU_PIN` e confira o `key_label` exato |
 | `Protocolo TLS não suportado` | `.tls_protocol(...)` recebeu um valor diferente de `TLSv1.2`/`TLSv1.3` | Use um dos dois valores suportados (`defaults.DEFAULT_TLS_PROTOCOL` é `TLSv1.3`) |
-| `ssl.SSLCertVerificationError` (fora de `SmartTokenError`, direto do `ssl`) — ex. `unable to get local issuer certificate` | CA do servidor não confiável pelo trust store em uso | Use `.server_trust_anchor(caminho)` (homologação/simulador) ou consulte o [guia de troubleshooting TLS](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/docs/troubleshooting.md) para importar a CA no ambiente |
-| `httpx.ConnectTimeout` / `httpx.ConnectError` (após esgotar `max_retries`) | Firewall, endpoint incorreto, ou serviço indisponível | Verifique conectividade e a URL de `.token_endpoint()`/`.fhir_base()`; esses casos já são retriáveis automaticamente até `max_retries` |
+| `o certificado do servidor em ... não é confiável para este cliente` | CA do servidor não confiável pelo trust store em uso | Use `.server_trust_anchor(caminho)` em homologação ou com o simulador, ou consulte o [guia de troubleshooting TLS](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/docs/troubleshooting.md) para importar a CA no ambiente |
+| `Falha ao obter token ... após N tentativa(s)` | Firewall, endpoint incorreto ou serviço indisponível. As falhas transitórias de rede já são repetidas automaticamente até `max_retries` | Verifique a conectividade e a URL de `.token_endpoint()` ou `.fhir_base()`. A exceção original do `httpx` fica em `__cause__` |
+| `A senha deve ser bytearray` | Senha passada como `str` ou `bytes` | Use `bytearray(b"...")` ou `bytearray(senha, "utf-8")`. A senha precisa ser mutável para ser zerada em memória após o uso |
 
 Para diagnóstico aprofundado de **confiança de certificado SSL/TLS**
 (erros como *PKIX path building failed* / *SSL handshake failed*, com
