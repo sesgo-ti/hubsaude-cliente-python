@@ -54,6 +54,19 @@ dev = ["pytest", "pytest-cov", "ruff", "black", "mypy", "bandit", "pip-audit", "
 [tool.hatch.build.targets.wheel]
 packages = ["src/hubsaude_client"]
 
+# Lista explícita do que entra no sdist. Sem ela, o hatchling inclui todo
+# arquivo não ignorado pelo .gitignore -- e um build feito numa cópia de
+# trabalho levaria anotações locais não versionadas (rascunhos de PR,
+# notas de ferramentas) para o artefato publicado.
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/README.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+]
+
 
 # ------------------------------------------------------------------
 # [tool.ruff] / [tool.black]
