@@ -293,7 +293,7 @@ def fake_pkcs12_bundle(tmp_path):
     )
     password = b"p12-senha-123"
     p12_bytes = pkcs12.serialize_key_and_certificates(
-        b"hubsaude-client", key, cert, None, serialization.BestAvailableEncryption(password)
+        b"hubsaude-cliente", key, cert, None, serialization.BestAvailableEncryption(password)
     )
     p12_path = tmp_path / "bundle.p12"
     p12_path.write_bytes(p12_bytes)
@@ -325,7 +325,7 @@ def fake_pkcs12_bundle_without_key(tmp_path):
     )
     password = b"p12-sem-chave-123"
     p12_bytes = pkcs12.serialize_key_and_certificates(
-        b"hubsaude-client-no-key", None, cert, None, serialization.BestAvailableEncryption(password)
+        b"hubsaude-cliente-no-key", None, cert, None, serialization.BestAvailableEncryption(password)
     )
     p12_path = tmp_path / "bundle_no_key.p12"
     p12_path.write_bytes(p12_bytes)
@@ -342,7 +342,7 @@ def fake_pkcs12_bundle_without_certificate(tmp_path):
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     password = b"p12-sem-certificado-123"
     p12_bytes = pkcs12.serialize_key_and_certificates(
-        b"hubsaude-client-no-cert", key, None, None, serialization.BestAvailableEncryption(password)
+        b"hubsaude-cliente-no-cert", key, None, None, serialization.BestAvailableEncryption(password)
     )
     p12_path = tmp_path / "bundle_no_cert.p12"
     p12_path.write_bytes(p12_bytes)
