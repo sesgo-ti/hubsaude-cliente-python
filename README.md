@@ -617,8 +617,8 @@ provisionando o JAR do `hubsaude-simulador` pela CLI `hubsaude` em
 versão pinada. Tanto CI quanto release instalam o SoftHSM2; na release,
 qualquer falha em obter SoftHSM2, CLI ou JAR aborta o processo com erro
 explícito, em vez de deixar a suíte correspondente ser pulada
-silenciosamente. Em seguida gera e publica os artefatos na GitHub
-Release:
+silenciosamente. Em seguida gera os artefatos, publica sdist e wheel no
+PyPI e, só depois, cria a GitHub Release com eles e o SBOM:
 
 | Ambiente `tox` | Saída | Conteúdo |
 |---|---|---|
@@ -627,9 +627,11 @@ Release:
 
 Ambos são executáveis localmente (`tox -e build`, `tox -e sbom`).
 
-A lib **ainda não é publicada no PyPI**: por ora os artefatos ficam
-apenas anexados à GitHub Release (ver o `TODO` no fim do
-`release.yml`).
+A publicação no PyPI usa Trusted Publishing (OIDC), sem token em
+secret, e roda no job `pypi` do `release.yml`, sob o environment
+`pypi` do GitHub. Ela acontece antes da GitHub Release porque é
+irreversível: uma versão enviada ao PyPI nunca pode ser reenviada com o
+mesmo número (no máximo marcada como *yanked*).
 
 ## Referências
 

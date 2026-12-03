@@ -275,9 +275,14 @@ Release. Duas diferenças em relação ao CI:
   puderem ser obtidos, a release aborta com erro explícito — em vez de a
   suíte ser pulada silenciosamente, que é o comportamento correto no CI
   e no dev local, onde a CLI não é instalada.
-- A publicação em índice de pacotes (PyPI) ainda **não** acontece: os
-  artefatos ficam apenas anexados à GitHub Release. Ver o `TODO` no fim
-  do `release.yml`.
+- **Publica no PyPI** (job `pypi`, Trusted Publishing via OIDC, sem
+  token em secret) e só depois cria a GitHub Release (job
+  `github-release`). A ordem é deliberada: o PyPI é irreversível — uma
+  versão nunca pode ser reenviada —, então, se o envio falhar, nada foi
+  publicado e o workflow pode ser reexecutado com a mesma tag. Pré-requisito
+  fora do repositório: um trusted publisher cadastrado no PyPI para
+  `sesgo-ti/hubsaude-cliente-python`, workflow `release.yml`,
+  environment `pypi`, e o environment `pypi` criado no GitHub.
 
 Tanto o CI quanto a release instalam o SoftHSM2 e exportam `SOFTHSM_LIB`
 (ver [Testes do caminho PKCS#11/HSM](#testes-do-caminho-pkcs11hsm-softhsm2)),
