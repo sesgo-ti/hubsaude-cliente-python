@@ -746,13 +746,14 @@ design.
 Licença permissiva; SemVer; publicação disparada por tag; artefato
 acompanhado de SBOM quando o ecossistema suportar.
 
-*Status atual:* o pacote está versionado como `0.1.0`
-(`pyproject.toml`); o arquivo `LICENSE` contém o texto completo da
-Apache License 2.0. Ainda não há automação de release nem geração de
-SBOM configuradas; isso, junto com metadados de publicação
-(`authors`/`classifiers`/`urls` em `[project]`, `__version__` exposto,
-`CHANGELOG.md`, `py.typed`, `NOTICE`), é pendência de **publicação**,
-não de implementação do SDK em si.
+*Status atual:* o pacote está versionado como `0.1.1`
+(`pyproject.toml`), licenciado sob a Apache License 2.0 (`LICENSE`,
+declarada como expressão SPDX) e publicado no PyPI. A release é
+disparada por tag (`release.yml`), publica no PyPI via Trusted
+Publishing e anexa sdist, wheel e SBOM CycloneDX à GitHub Release. Os
+metadados de publicação (`authors`/`classifiers`/`urls`), o
+`CHANGELOG.md` e o `py.typed` estão presentes. Pendentes: `__version__`
+exposto no pacote e arquivo `NOTICE`.
 
 ## 8. Parâmetros de configuração
 
@@ -840,7 +841,7 @@ de uma fonte TLS fora desses três pode fornecer a própria
 | RNF-05 | `client.SmartTokenClient` (cache-aside + lock striping O(1)) | ✅ (estrutural) |
 | RNF-06 | `tox.ini` (`pytest --cov-fail-under=85`) | ✅ |
 | RNF-07 | `docs/troubleshooting.md`, `docs/integracao-enterprise.md`, docstrings, `README.md` | ✅ |
-| RNF-08 | `pyproject.toml` (`version = "0.1.0"`), `LICENSE` | ⚠️ (versionado e licenciado; falta automação de release, geração de SBOM e metadados de publicação — ver o texto do requisito RNF-08 acima) |
+| RNF-08 | `pyproject.toml` (`version = "0.1.1"`), `LICENSE`, `.github/workflows/release.yml` | ⚠️ (versionado, licenciado e com release automatizada no PyPI e SBOM; faltam `__version__` e `NOTICE` — ver o texto do requisito RNF-08 acima) |
 
 > **Nota sobre RF-10 a RF-15:** `pem_loader.py`,
 > `ssl_context_factory.py`, `strategy_factory.py` e
