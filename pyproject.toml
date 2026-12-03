@@ -13,7 +13,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "hubsaude-client"
+name = "hubsaude-cliente"
 version = "0.1.1"
 description = "Cliente Python SMART Backend Services (client_credentials + private_key_jwt) do HubSaúde"
 readme = "README.md"
