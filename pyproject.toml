@@ -7,17 +7,44 @@
 ########################################################################
 
 [build-system]
-requires = ["hatchling"]
+# >= 1.27: primeira versão com suporte a "license" como expressão SPDX
+# e "license-files" (PEP 639).
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
 name = "hubsaude-client"
 version = "0.1.0"
-description = "Cliente Python SMART Backend Services (client_credentials + private_key_jwt) do HubSaude"
+description = "Cliente Python SMART Backend Services (client_credentials + private_key_jwt) do HubSaúde"
 readme = "README.md"
 requires-python = ">=3.12"
-license = { file = "LICENSE" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "SES-GO e UFG/INF" }]
+keywords = ["hubsaude", "fhir", "smart-on-fhir", "smart-backend-services", "oauth2", "private-key-jwt", "saude"]
+# Sem classifier "License ::": a PEP 639 proíbe combiná-lo com "license"
+# em expressão SPDX.
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Healthcare Industry",
+    "Natural Language :: Portuguese (Brazilian)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+    "Topic :: Security",
+    "Typing :: Typed",
+]
 dependencies = ["httpx>=0.27", "cryptography>=41"]
+
+[project.urls]
+Homepage = "https://hub.saude.go.gov.br/"
+Repository = "https://github.com/sesgo-ti/hubsaude-cliente-python"
+Issues = "https://github.com/sesgo-ti/hubsaude-cliente-python/issues"
+Changelog = "https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/CHANGELOG.md"
+"Especificação" ="https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/ESPECIFICACAO.md"
 
 [project.optional-dependencies]
 hsm = ["python-pkcs11"]
@@ -26,6 +53,19 @@ dev = ["pytest", "pytest-cov", "ruff", "black", "mypy", "bandit", "pip-audit", "
 # Aponta onde fica o código-fonte do pacote (pasta "src") para o build hatchling.
 [tool.hatch.build.targets.wheel]
 packages = ["src/hubsaude_client"]
+
+# Lista explícita do que entra no sdist. Sem ela, o hatchling inclui todo
+# arquivo não ignorado pelo .gitignore -- e um build feito numa cópia de
+# trabalho levaria anotações locais não versionadas (rascunhos de PR,
+# notas de ferramentas) para o artefato publicado.
+[tool.hatch.build.targets.sdist]
+include = [
+    "/src",
+    "/tests",
+    "/README.md",
+    "/LICENSE",
+    "/CHANGELOG.md",
+]
 
 
 # ------------------------------------------------------------------

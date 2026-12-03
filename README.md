@@ -1,6 +1,6 @@
 # hubsaude-cliente-python
 
-[![Version](https://img.shields.io/badge/Version-0.1.0-yellow)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-0.1.0-yellow)](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/CHANGELOG.md)
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-blue)](https://www.python.org/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 
@@ -56,7 +56,7 @@ versões `MINOR` podem introduzir mudanças incompatíveis e versões
 `PATCH` preservam compatibilidade. A partir de `1.0.0`, a evolução
 seguirá estritamente o
 [Versionamento Semântico 2.0.0](https://semver.org/lang/pt-BR/) (mesma
-política descrita em [`CONTRIBUTING.md`](CONTRIBUTING.md)).
+política descrita em [`CONTRIBUTING.md`](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/CONTRIBUTING.md)).
 
 A API pública atual é o conjunto exportado por `hubsaude_client`
 (`__all__` em `__init__.py`):
@@ -391,7 +391,7 @@ client.close()
 Se preferir rodar isso já dentro do repositório (em vez de um script
 avulso), a suíte de desenvolvimento tem uma categoria de teste pronta
 para isso — marker `real_hub`, opt-in, documentado em
-[`CONTRIBUTING.md`](CONTRIBUTING.md).
+[`CONTRIBUTING.md`](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/CONTRIBUTING.md).
 
 ## Resiliência em produção
 
@@ -490,13 +490,13 @@ a causa e, quando aplicável, a causa original preservada em
 | `Falha ao abrir sessão PKCS#11 (PIN incorreto?)` | PIN incorreto para `strategy_factory.from_pkcs11`, ou o slot/token não está acessível | Confirme o PIN e o `token_label` com `pkcs11-tool --list-slots` (pacote `opensc`) |
 | `Chave não encontrada no token PKCS#11` | `key_label` não corresponde a nenhum objeto de chave no token | Liste os objetos: `pkcs11-tool --list-objects --login --pin SEU_PIN` e confira o `key_label` exato |
 | `Protocolo TLS não suportado` | `.tls_protocol(...)` recebeu um valor diferente de `TLSv1.2`/`TLSv1.3` | Use um dos dois valores suportados (`defaults.DEFAULT_TLS_PROTOCOL` é `TLSv1.3`) |
-| `ssl.SSLCertVerificationError` (fora de `SmartTokenError`, direto do `ssl`) — ex. `unable to get local issuer certificate` | CA do servidor não confiável pelo trust store em uso | Use `.server_trust_anchor(caminho)` (homologação/simulador) ou consulte o [guia de troubleshooting TLS](docs/troubleshooting.md) para importar a CA no ambiente |
+| `ssl.SSLCertVerificationError` (fora de `SmartTokenError`, direto do `ssl`) — ex. `unable to get local issuer certificate` | CA do servidor não confiável pelo trust store em uso | Use `.server_trust_anchor(caminho)` (homologação/simulador) ou consulte o [guia de troubleshooting TLS](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/docs/troubleshooting.md) para importar a CA no ambiente |
 | `httpx.ConnectTimeout` / `httpx.ConnectError` (após esgotar `max_retries`) | Firewall, endpoint incorreto, ou serviço indisponível | Verifique conectividade e a URL de `.token_endpoint()`/`.fhir_base()`; esses casos já são retriáveis automaticamente até `max_retries` |
 
 Para diagnóstico aprofundado de **confiança de certificado SSL/TLS**
 (erros como *PKIX path building failed* / *SSL handshake failed*, com
 detecção via OpenSSL, Python, Java, C# e Node.js), consulte o
-[guia de troubleshooting TLS](docs/troubleshooting.md) já referenciado
+[guia de troubleshooting TLS](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/docs/troubleshooting.md) já referenciado
 acima.
 
 ## Build e testes
@@ -599,7 +599,7 @@ A release é disparada por uma tag `vMAJOR.MINOR.PATCH`
 O empacotamento Python não injeta a versão a partir da tag: a versão
 publicada é sempre a que está commitada em `pyproject.toml`
 (`[project].version`). A tag apenas dispara o workflow, que valida
-contra ela o `pyproject.toml`, a seção do [`CHANGELOG.md`](CHANGELOG.md)
+contra ela o `pyproject.toml`, a seção do [`CHANGELOG.md`](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/CHANGELOG.md)
 e o badge de versão no topo deste README — falhando se qualquer um
 divergir. Logo, primeiro o PR com os três atualizados, depois a tag:
 
@@ -617,8 +617,8 @@ provisionando o JAR do `hubsaude-simulador` pela CLI `hubsaude` em
 versão pinada. Tanto CI quanto release instalam o SoftHSM2; na release,
 qualquer falha em obter SoftHSM2, CLI ou JAR aborta o processo com erro
 explícito, em vez de deixar a suíte correspondente ser pulada
-silenciosamente. Em seguida gera e publica os artefatos na GitHub
-Release:
+silenciosamente. Em seguida gera os artefatos, publica sdist e wheel no
+PyPI e, só depois, cria a GitHub Release com eles e o SBOM:
 
 | Ambiente `tox` | Saída | Conteúdo |
 |---|---|---|
@@ -627,9 +627,11 @@ Release:
 
 Ambos são executáveis localmente (`tox -e build`, `tox -e sbom`).
 
-A lib **ainda não é publicada no PyPI**: por ora os artefatos ficam
-apenas anexados à GitHub Release (ver o `TODO` no fim do
-`release.yml`).
+A publicação no PyPI usa Trusted Publishing (OIDC), sem token em
+secret, e roda no job `pypi` do `release.yml`, sob o environment
+`pypi` do GitHub. Ela acontece antes da GitHub Release porque é
+irreversível: uma versão enviada ao PyPI nunca pode ser reenviada com o
+mesmo número (no máximo marcada como *yanked*).
 
 ## Referências
 
@@ -641,15 +643,15 @@ apenas anexados à GitHub Release (ver o `TODO` no fim do
 | [RFC 7521](https://datatracker.ietf.org/doc/html/rfc7521) / [RFC 7523](https://datatracker.ietf.org/doc/html/rfc7523) | Assertion Framework e JWT Bearer Assertion |
 
 O contrato comportamental completo, requisito a requisito, está em
-[`ESPECIFICACAO.md`](ESPECIFICACAO.md). O
-[guia de integração enterprise](docs/integracao-enterprise.md) detalha
+[`ESPECIFICACAO.md`](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/ESPECIFICACAO.md). O
+[guia de integração enterprise](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/docs/integracao-enterprise.md) detalha
 a recomendação de circuit breaker externo, a regra de "uma única
 renovação após 401" e a convenção de métricas/trace — tudo fora do
 escopo do próprio SDK por design.
 
 ## Licença e contribuição
 
-Apache License 2.0 — ver [`LICENSE`](LICENSE).
+Apache License 2.0 — ver [`LICENSE`](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/LICENSE).
 
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — fluxo e DCO
-- [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) — Contributor Covenant 2.1
+- [`CONTRIBUTING.md`](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/CONTRIBUTING.md) — fluxo e DCO
+- [`CODE_OF_CONDUCT.md`](https://github.com/sesgo-ti/hubsaude-cliente-python/blob/develop/CODE_OF_CONDUCT.md) — Contributor Covenant 2.1

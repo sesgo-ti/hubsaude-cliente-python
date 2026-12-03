@@ -4,9 +4,16 @@ on:
   push:
     tags: ['v*.*.*']
 
+# Mínimo por padrão; cada job eleva só o que precisa (id-token para o
+# PyPI, contents: write para a GitHub Release).
 permissions:
-  contents: write
+  contents: read
 
+# Ordem dos jobs: release (portões + artefatos) -> pypi -> github-release.
+# A publicação no PyPI é irreversível (uma versão nunca pode ser
+# reenviada), a GitHub Release não. Por isso o PyPI vem logo depois dos
+# portões e antes da GitHub Release: se o envio falhar, nada foi
+# publicado e o workflow pode ser reexecutado com a mesma tag.
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -76,7 +83,7 @@ jobs:
       # é determinística e não depende de nenhuma referência mutável.
       # Instala o binário direto do release, em vez do install.sh
       # publicado em `main`, porque um script baixado de branch é
-      # mutável — e este job tem contents: write. Atualizar os dois
+      # mutável — e este job gera os artefatos publicados. Atualizar os dois
       # valores à mão (checksums.txt do release) ao adotar versão nova.
       - name: Cache da CLI hubsaude e dos componentes provisionados
         id: cache-hubsaude
@@ -143,17 +150,61 @@ jobs:
       - name: Gerar SBOM
         run: tox -e sbom
 
+      # Separados de propósito: só dist/ vai para o PyPI; o SBOM vai
+      # apenas para a GitHub Release.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sbom
+          path: sbom.json
+          if-no-files-found: error
+
+  # Trusted Publishing (OIDC): sem token guardado em secret. Exige, no
+  # PyPI, um trusted publisher cadastrado para este repositório, o
+  # workflow "release.yml" e o environment "pypi" -- os três precisam
+  # bater exatamente, senão o envio falha com "invalid-publisher".
+  pypi:
+    needs: release
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/hubsaude-client
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+
+      # Tag exata, não "release/v1" (branch mutável), pelo mesmo motivo
+      # da CLI pinada acima. Gera e envia attestations (PEP 740).
+      - name: Publicar no PyPI
+        uses: pypa/gh-action-pypi-publish@v1.14.3
+
+  github-release:
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: artefatos/
+
+      # Sem checkout: GH_REPO dá ao gh o contexto do repositório.
       - name: Publicar GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            dist/* \
-            sbom.json \
+            artefatos/dist/* \
+            artefatos/sbom/sbom.json \
             --generate-notes \
             --verify-tag
-
-      # TODO: publicar no PyPI quando a conta/projeto existirem. Preferir
-      # Trusted Publishing (OIDC), que exige `id-token: write` no job.
-      # - name: Publicar no PyPI
-      #   uses: pypa/gh-action-pypi-publish@release/v1

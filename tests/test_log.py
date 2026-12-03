@@ -29,3 +29,16 @@ def test_no_module_creates_a_logger_with_dunder_name() -> None:
     logging.getLogger(__name__), pois isso quebraria o filtro estável por
     "hubsaude_client.SmartTokenClient"."""
     assert get_logger().name != __name__
+
+
+def test_logger_has_null_handler() -> None:
+    """Biblioteca não configura logging por conta do consumidor: sem um
+    NullHandler, o handler "last resort" do Python escreveria WARNING+ no
+    stderr de aplicações que não configuraram logging."""
+    assert any(isinstance(h, logging.NullHandler) for h in get_logger().handlers)
+
+
+def test_null_handler_is_not_duplicated_on_repeated_calls() -> None:
+    get_logger()
+    get_logger()
+    assert sum(isinstance(h, logging.NullHandler) for h in get_logger().handlers) == 1
